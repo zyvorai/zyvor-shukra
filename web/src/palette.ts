@@ -64,6 +64,9 @@ export const GO_KEYS: Record<string, string> = {
   d: 'detections',
   a: 'actions',
   i: 'isolate',
+  h: 'health',
+  l: 'live',
+  u: 'baselines',
 };
 
 /** True when the key event came from somewhere the operator is typing, so a shortcut must stay out of the way. */

@@ -3,6 +3,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { ThemePref } from '../theme';
+import { HEADLINE, worstOf, type Check } from '../healthView';
+import { useAPI } from '../useAPI';
 
 export type Page =
   | 'overview'
@@ -22,7 +24,10 @@ export type Page =
   | 'actions'
   | 'policy'
   | 'isolate'
-  | 'vm';
+  | 'vm'
+  | 'health'
+  | 'live'
+  | 'baselines';
 
 type NavLink = { page: Page; label: string; blurb: string };
 type NavGroup = { label: string; page?: Page; children?: NavLink[] };
@@ -34,6 +39,7 @@ export const groups: NavGroup[] = [
     children: [
       { page: 'vms', label: 'Virtual machines', blurb: 'VM identity from the host (QEMU command line, FluxVM store). Not an agent inside the guest.' },
       { page: 'recorder', label: 'Flight recorder', blurb: 'Bounded per-VM history. Replay the last 60 seconds.' },
+      { page: 'live', label: 'Live feed', blurb: 'Events as the daemon records them, with pause, search and a kind filter.' },
       { page: 'explain', label: 'Explain', blurb: 'Why this VM looks slow, from the counters we actually have.' },
     ],
   },
@@ -46,6 +52,7 @@ export const groups: NavGroup[] = [
       { page: 'advice', label: 'Right-size', blurb: 'Over-provisioned or starved VMs, with the numbers behind it.' },
       { page: 'block', label: 'Block', blurb: 'Service time, queue time and errors for the QEMU I/O thread.' },
       { page: 'memory', label: 'Memory', blurb: 'Direct reclaim stalls and OOM kills of the VMM process, not the guest.' },
+      { page: 'health', label: 'Health', blurb: 'The daemon checks itself: what is broken, what needs attention, and how to fix it.' },
       { page: 'programs', label: 'Programs', blurb: 'Attached, detached, or missing. A missing KVM module does not stop the others.' },
     ],
   },
@@ -61,6 +68,7 @@ export const groups: NavGroup[] = [
     children: [
       { page: 'detections', label: 'Detections', blurb: 'Rule hits: destinations, ports, DNS names, exec and thresholds.' },
       { page: 'actions', label: 'Actions', blurb: 'Proposed isolations waiting for a decision, and what responses did.' },
+      { page: 'baselines', label: 'Baselines', blurb: 'What each VM normally does, so a first sighting stands out. Forget one to learn again.' },
       { page: 'policy', label: 'Egress policy', blurb: 'Which networks each VM may start connections to: audited first, then enforced with a timer that reverts it.' },
       { page: 'isolate', label: 'Isolate', blurb: 'Cut a VM off except the management network. Needs the tap program and an allow list.' },
     ],
@@ -86,6 +94,8 @@ export default function Nav({
   onLogout: () => void;
 }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const doctor = useAPI<{ checks?: Check[] }>('/api/v1/doctor', { refreshMs: 30000 });
+  const worst = doctor.data ? worstOf(doctor.data.checks ?? []) : null;
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement | null>(null);
@@ -169,6 +179,11 @@ export default function Nav({
             <span>Search</span>
             <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>
           </button>
+          {worst && (
+            <button type="button" className={`health-dot is-${worst}`} onClick={() => setPage('health')} aria-label={`Health: ${HEADLINE[worst]}`} title={HEADLINE[worst]}>
+              <i />
+            </button>
+          )}
           <div className="theme-switch" role="radiogroup" aria-label="Appearance">
             {(['dark', 'light', 'system'] as ThemePref[]).map((t) => (
               <button

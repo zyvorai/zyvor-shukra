@@ -454,3 +454,56 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
   .orbit-spin, .orbit-core, .orbit-halo, .hero::before, .page-hero::before, .severity-badge.high { animation: none !important; }
   .ring-arc { animation: none !important; }
 }
+
+/* ---- Health, live feed and baselines -------------------------------------------------------- */
+:root { --ok: #34c759; --warn: #ff9f0a; --fail: #ff453a; --info: #5ac8fa; }
+.chip { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; border: 1px solid var(--border); color: var(--text-secondary); background: var(--bg-elevated-2); white-space: nowrap; }
+.chip.is-ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, transparent); }
+.chip.is-info { color: var(--info); border-color: color-mix(in srgb, var(--info) 40%, transparent); }
+.chip.is-warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.chip.is-fail { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 45%, transparent); }
+.health-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 24px; margin-bottom: 14px; }
+.health-banner > div:nth-child(2) { flex: 1 1 280px; }
+.health-mark { width: 44px; height: 44px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent); animation: beacon 2.4s ease-out infinite; }
+.is-warn .health-mark { background: var(--warn); box-shadow: 0 0 0 0 color-mix(in srgb, var(--warn) 55%, transparent); }
+.is-fail .health-mark { background: var(--fail); box-shadow: 0 0 0 0 color-mix(in srgb, var(--fail) 55%, transparent); }
+.is-info .health-mark { background: var(--info); box-shadow: 0 0 0 0 color-mix(in srgb, var(--info) 55%, transparent); }
+@keyframes beacon { 0% { box-shadow: 0 0 0 0 currentColor; } 70% { box-shadow: 0 0 0 16px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.health-banner .health-mark { color: var(--ok); } .health-banner.is-warn .health-mark { color: var(--warn); } .health-banner.is-fail .health-mark { color: var(--fail); } .health-banner.is-info .health-mark { color: var(--info); }
+.health-counts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.health-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.check { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; padding: 14px 16px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-elevated); border-left-width: 3px; animation: rise 0.45s var(--ease-apple) both; }
+.check.is-ok { border-left-color: var(--ok); } .check.is-info { border-left-color: var(--info); } .check.is-warn { border-left-color: var(--warn); } .check.is-fail { border-left-color: var(--fail); }
+.check strong { font-size: 14px; }
+.check p { margin: 4px 0 0; color: var(--text-secondary); font-size: var(--fs-sm); line-height: 1.5; }
+.check .check-fix { color: var(--text-primary); }
+.health-dot { width: 30px; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: transparent; }
+.health-dot i { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
+.health-dot.is-warn i { background: var(--warn); box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 25%, transparent); }
+.health-dot.is-fail i { background: var(--fail); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fail) 25%, transparent); animation: pulse 1.6s ease-in-out infinite; }
+.health-dot.is-info i { background: var(--info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--info) 25%, transparent); }
+
+.live-state { display: inline-flex; align-items: center; gap: 7px; font-size: var(--fs-sm); color: var(--text-secondary); margin-left: auto; padding-bottom: 8px; }
+.live-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+.live-state.is-live i { background: var(--ok); animation: pulse 1.6s ease-in-out infinite; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.chips button { min-height: 28px; padding: 3px 12px; font-size: 12px; }
+.chips button.on { background: var(--apple-blue); border-color: transparent; color: #fff; }
+.feed { list-style: none; margin: 0; padding: 0; max-height: 62vh; overflow-y: auto; }
+.feed-row { display: grid; grid-template-columns: 70px 110px 150px 1fr; gap: 12px; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); animation: feedIn 0.5s var(--ease-apple) both; }
+.feed-row time { color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+.feed-kind { color: var(--text-secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; }
+.feed-row.kind-detection .feed-kind { color: var(--warn); }
+.feed-detail { color: var(--text-secondary); overflow-wrap: anywhere; }
+@keyframes feedIn { from { opacity: 0; background: color-mix(in srgb, var(--brand) 18%, transparent); transform: translateY(-6px); } to { opacity: 1; background: transparent; transform: none; } }
+
+.is-picked td { background: var(--hover-fill); }
+.learned { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin: 10px 0 16px; }
+.learned h4 { margin: 0 0 8px; font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+.learned ul { list-style: none; margin: 0; padding: 0; }
+.learned li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
+.learned code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-primary); }
+.learned li span { color: var(--text-tertiary); }
+@media (max-width: 900px) { .feed-row { grid-template-columns: 62px 1fr; } .feed-kind, .feed-row strong { grid-column: 2; } .feed-detail { grid-column: 1 / -1; } .check { grid-template-columns: 1fr; } .live-state { margin-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .health-mark, .live-state.is-live i, .health-dot.is-fail i, .feed-row { animation: none !important; } }

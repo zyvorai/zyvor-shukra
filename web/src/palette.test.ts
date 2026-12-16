@@ -46,7 +46,7 @@ test('the highlight wraps at both ends and survives an empty list', () => {
 });
 
 test('go keys only name pages that exist in the console', () => {
-  const pages = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate'];
+  const pages = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'health', 'live', 'baselines'];
   for (const p of Object.values(GO_KEYS)) expect(pages).toContain(p);
   expect(new Set(Object.keys(GO_KEYS)).size).toBe(Object.keys(GO_KEYS).length);
 });
