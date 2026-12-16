@@ -4,6 +4,15 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: Health, Live feed and Baselines
+
+The daemon already served `/api/v1/doctor`, `/api/v1/stream`, `/api/v1/baseline` and `/api/v1/export`, and the console used none of them. It does now.
+
+- **Health.** The daemon's own checks, worst first, each with what is wrong and how to fix it, a banner for the worst status, a "Copy report" button for a ticket, and a "Download export" button. A status dot in the header shows the same worst status from any page.
+- **Live feed.** Events as they are recorded, with pause (a count of what arrived meanwhile), search, a VM filter and kind chips. It reads the stream itself because a browser `EventSource` cannot send the API token, resumes from the last event it saw, and reconnects with a growing delay.
+- **Baselines.** What each VM normally does: its learning state in words, what it has learned by kind, alerts today and suppressed. "Forget this baseline" is a two-step confirmation and says what happens next. A daemon with baselines off says so and how to turn them on.
+- Shortcuts `g h`, `g l` and `g u`, and all three pages in the search palette.
+
 ### Console: smaller type and motion
 
 - **Smaller, denser text.** Body 14px, card titles 18px, page titles about 26 to 38px, tighter cards and tables. The sizes are variables at the end of `styles.css`.

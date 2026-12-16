@@ -78,6 +78,38 @@ export function fixtureResponse(path: string, init?: RequestInit): unknown {
   const url = new URL(path, 'http://shukra.local');
   const vm = url.searchParams.get('vm');
   if (url.pathname === '/api/v1/status') return fixture.status;
+  if (url.pathname === '/api/v1/doctor') {
+    return {
+      worst: 'warn',
+      checks: [
+        { id: 'btf', status: 'ok', title: 'Kernel BTF is present', detail: '/sys/kernel/btf/vmlinux is readable, so the programs load CO-RE.' },
+        { id: 'programs', status: 'ok', title: 'All 8 eBPF programs are attached' },
+        { id: 'tap', status: 'ok', title: 'The tap program is on 3 taps', detail: 'tap1, tap2, tap7.' },
+        { id: 'enforce', status: 'warn', title: 'No management allow list is set', detail: 'Isolating a VM needs a list of addresses that stay reachable, or it would cut the operator off too.', fix: 'Set management_allow in the config file, then restart shukrad.' },
+        { id: 'baseline', status: 'info', title: 'Baselines keep nothing across restarts', detail: 'No state directory is configured, so what each VM learned is lost when the daemon stops.', fix: 'Set state_dir to keep baselines.' },
+      ],
+    };
+  }
+  if (url.pathname === '/api/v1/export') return { product: 'shukra', exportedAt: now, status: fixture.status, vms: fixture.vms, events: fixture.events };
+  if (url.pathname === '/api/v1/baseline/forget' && init?.method === 'POST') return { vm: JSON.parse(String(init?.body || '{}')).vm, forgotten: true };
+  if (url.pathname === '/api/v1/baseline') {
+    const rows = [
+      { vm: 'payment-prod-03', since: '2026-09-12T08:00:00Z', learning: false, learnUntil: '2026-09-19T08:00:00Z', counts: [{ kind: 'destination', count: 14 }, { kind: 'dns-suffix', count: 31 }, { kind: 'inbound-peer', count: 6 }], alertsToday: 2, alerts: 9, suppressed: 3 },
+      { vm: 'api-01', since: '2026-09-18T20:00:00Z', learning: true, learnUntil: '2026-09-19T14:30:00Z', counts: [{ kind: 'destination', count: 5 }, { kind: 'dns-suffix', count: 12 }, { kind: 'inbound-peer', count: 2 }], alertsToday: 0, alerts: 0, suppressed: 0 },
+      { vm: 'redis-01', since: '2026-09-12T08:00:00Z', learning: false, learnUntil: '2026-09-19T08:00:00Z', counts: [{ kind: 'destination', count: 3 }, { kind: 'dns-suffix', count: 1 }, { kind: 'inbound-peer', count: 4 }], alertsToday: 1, alerts: 4, suppressed: 0 },
+    ];
+    const out: Record<string, unknown> = { enabled: true, persisted: false, learn: '168h0m0s', maxAlertsPerDay: 20, rows: vm ? rows.filter((r) => r.vm === vm) : rows };
+    if (vm && url.searchParams.get('items') === '1') {
+      out.items = [
+        { kind: 'destination', item: '10.0.4.0/24', first: '2026-09-12T08:10:00Z', last: '2026-09-19T09:40:00Z' },
+        { kind: 'destination', item: '10.0.9.0/24', first: '2026-09-13T11:00:00Z', last: '2026-09-19T09:12:00Z' },
+        { kind: 'dns-suffix', item: 'internal.example', first: '2026-09-12T08:10:00Z', last: '2026-09-19T09:41:00Z' },
+        { kind: 'dns-suffix', item: 'registry.example', first: '2026-09-12T09:30:00Z', last: '2026-09-18T22:05:00Z' },
+        { kind: 'inbound-peer', item: '10.0.0.7', first: '2026-09-12T08:20:00Z', last: '2026-09-19T09:30:00Z' },
+      ];
+    }
+    return out;
+  }
   if (url.pathname === '/api/v1/vms') return { vms: fixture.vms };
   if (url.pathname === '/api/v1/programs') return { programs: fixture.programs };
   if (url.pathname === '/api/v1/trace/kvm') return { rows: filter(fixture.kvm, vm) };

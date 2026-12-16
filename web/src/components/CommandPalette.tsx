@@ -115,6 +115,7 @@ const SHORTCUTS: [string, string][] = [
   ['g then r', 'Flight recorder'],
   ['g then k · s · c · b · m · p', 'KVM · Scheduler · Contention · Block · Memory · Programs'],
   ['g then n · d · a · i', 'Connections · Detections · Actions · Isolate'],
+  ['g then h · l · u', 'Health · Live feed · Baselines'],
   ['t', 'Cycle the theme: dark, light, system'],
   ['?', 'This list'],
   ['esc', 'Close'],

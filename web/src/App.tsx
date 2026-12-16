@@ -13,6 +13,9 @@ import Contention from './pages/Contention';
 import Overview from './pages/Overview';
 import VMs from './pages/VMs';
 import VMDetail from './pages/VMDetail';
+import Health from './pages/Health';
+import Live from './pages/Live';
+import Baselines from './pages/Baselines';
 import Recorder from './pages/Recorder';
 import Explain from './pages/Explain';
 import { Block, Connections, Drops, KVM, Memory, Programs, Sched } from './pages/Traces';
@@ -22,7 +25,7 @@ import { GO_KEYS, isTypingTarget, type PaletteItem } from './palette';
 import { buildHash, parseRoute } from './route';
 import { applyThemePref, nextThemePref, readStoredThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme';
 
-const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm'];
+const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm', 'health', 'live', 'baselines'];
 
 function readRoute(): { page: Page; vm: string } {
   const r = parseRoute(window.location.hash, pages);
@@ -45,6 +48,9 @@ const heroes: Partial<Record<Page, { eyebrow: string; title: string; lede: strin
   detections: { eyebrow: 'Security', title: 'New destinations.', lede: 'Rule hits. A detection only notices. Isolating is a separate, deliberate step.', tint: 'red' },
   actions: { eyebrow: 'Security', title: 'Decide what happens.', lede: 'What responses proposed or did when a detection fired. A proposal changes nothing until a person approves it, and lapses if nobody does.', tint: 'red' },
   policy: { eyebrow: 'Security', title: 'Where a VM may connect.', lede: 'The networks each VM may start connections to. Audit first: it drops nothing. Enforcing reverts unless someone confirms.', tint: 'red' },
+  live: { eyebrow: 'Investigate', title: 'Watch it happen.', lede: 'Events as the daemon records them. Pause to read, search to narrow, and the feed reconnects by itself if the daemon restarts.', tint: 'purple' },
+  health: { eyebrow: 'Diagnostics', title: 'Is Shukra itself healthy?', lede: 'The daemon checks its own programs, permissions and settings, and says what to do about each one that is not fine.', tint: 'green' },
+  baselines: { eyebrow: 'Security', title: 'What is normal here.', lede: 'Each VM learns the networks it reaches, the sites it looks up and who connects in. After the learning period a first sighting raises an alert.', tint: 'amber' },
   isolate: { eyebrow: 'Security', title: 'Hold the VM.', lede: "Drops the VM's tap traffic except your management allow list. Nothing happens until you confirm.", tint: 'red' },
 };
 
@@ -187,6 +193,9 @@ export default function App() {
     actions: <Actions />,
     policy: <Policy />,
     isolate: <Isolate />,
+    health: <Health />,
+    live: <Live />,
+    baselines: <Baselines />,
   }[page];
   const hero = heroes[page];
 
