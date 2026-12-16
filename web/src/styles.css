@@ -582,3 +582,18 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .flow-panel dl { margin: 0; display: grid; gap: 8px; }
 .flow-panel dt { font-size: var(--fs-sm); color: var(--text-secondary); }
 .flow-panel dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }
+/* ---- Isolation preview (read-only block on the Isolate page) ---- */
+.iso-preview { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; margin: 14px 0; background: var(--bg-elevated-2); }
+.iso-preview h4 { margin: 0 0 6px; }
+.iso-preview h5 { margin: 0 0 8px; font-size: var(--fs-sm); display: flex; align-items: center; gap: 8px; }
+.iso-preview p { margin: 0 0 10px; }
+.iso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+.iso-list { border-left: 3px solid var(--border-strong); padding-left: 12px; min-width: 0; }
+.iso-list.iso-cut { border-left-color: var(--fail); }
+.iso-list.iso-kept { border-left-color: var(--ok); }
+.iso-list ul { list-style: none; margin: 0; padding: 0; }
+.iso-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 3px 0; overflow-wrap: anywhere; }
+.iso-count { font-variant-numeric: tabular-nums; color: var(--text-secondary); font-size: var(--fs-sm); }
+.iso-detail, .iso-more { color: var(--text-secondary); font-size: var(--fs-sm); }
+.iso-limit { color: var(--text-secondary); font-size: var(--fs-sm); }
+@media (max-width: 700px) { .iso-grid { grid-template-columns: 1fr; } }

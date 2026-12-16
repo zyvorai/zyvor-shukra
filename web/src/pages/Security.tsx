@@ -3,8 +3,11 @@
 
 import { useState } from 'react';
 import { api } from '../api';
+import IsolationPreview from '../components/IsolationPreview';
 import VMInput from '../components/VMInput';
 import { describeEnforcement, describeResult, type Isolation, type Security } from '../enforce';
+import type { Ev } from '../eventView';
+import { classify } from '../isolatePreview';
 import { LIVE_MS, useAPI } from '../useAPI';
 import { useVMName } from '../useVMName';
 
@@ -38,6 +41,11 @@ export function Isolate() {
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const { data } = useAPI<Security>('/api/v1/security', { refreshMs: LIVE_MS });
   const view = describeEnforcement(data);
+  // Isolation preview (read only): recent events and the VM's taps, compared with the allow list.
+  const { data: evs } = useAPI<{ events?: Ev[] }>(`/api/v1/events?vm=${encodeURIComponent(vm)}`, { refreshMs: LIVE_MS });
+  const { data: vmList } = useAPI<{ vms?: { name: string; taps?: string[] }[] }>('/api/v1/vms');
+  const taps = (vmList?.vms ?? []).find((v) => v.name === vm)?.taps ?? [];
+  const preview = data && evs ? classify(evs.events ?? [], view.allow, vm) : null;
 
   async function act(action: 'isolate' | 'release') {
     setBusy(true);
@@ -78,6 +86,7 @@ export function Isolate() {
           The controls stay disabled until the daemon can enforce, because an isolate request would be refused. What is missing is described above.
         </p>
       )}
+      {vm !== '' && data && <IsolationPreview vm={vm} taps={taps} allow={view.allow} preview={preview} enforced={view.canAct} whenDaemonStops={view.whenDaemonStops} />}
       {confirming && (
         <div className="confirm" role="alertdialog" aria-label={`Confirm isolating ${vm}`}>
           <p>
