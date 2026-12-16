@@ -212,15 +212,6 @@ main { max-width: 1800px; margin: auto; padding: 28px clamp(20px, 3.5vw, 64px) 9
 .uuid { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
 .missing { margin: 8px 0; }
 
-.login-shell { min-height: 100vh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 64px; padding: 48px 24px; }
-.login-info { max-width: 440px; }
-.login-logo { width: 40px; height: 40px; border-radius: var(--radius-sm); }
-.login-info h1 { font-size: clamp(36px, 4vw, 52px); letter-spacing: -0.04em; line-height: 1.05; margin: 8px 0 14px; }
-.login-card { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
-.login-card h1 { font-size: 40px; margin: 0; }
-.login-card .primary { width: 100%; }
-.login-error { margin: 0; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); }
-.login-host code { color: var(--link); }
 
 @keyframes fadeRise {
   from { opacity: 0; transform: translateY(8px); }
@@ -393,8 +384,6 @@ main { padding-top: 20px; }
 .tile b { font-size: clamp(18px, 1.7vw, 24px); }
 .palette-field input { font-size: 16px; }
 .palette-label { font-size: 14px; }
-.login-info h1 { font-size: clamp(32px, 3.4vw, 44px); }
-.login-card h1 { font-size: 28px; }
 .mega-link-label { font-size: 13px; }
 .mega-link-blurb { font-size: var(--fs-xs); }
 
@@ -660,3 +649,28 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
   .tl-row { grid-template-columns: 96px minmax(0, 1fr); gap: 6px; }
   .tl-detail li { grid-template-columns: 14px minmax(0, 1fr); }
 }
+
+/* ---- Login: a single centred column, apple.com style ---------------------------------------- */
+.login-shell { position: relative; min-height: 100vh; display: grid; place-items: center; padding: 48px 24px; overflow: hidden; }
+.login-glow { position: absolute; left: 50%; top: 32%; width: min(720px, 120vw); aspect-ratio: 1; transform: translate(-50%, -50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent-amber) 22%, transparent), transparent 70%); pointer-events: none; animation: login-breathe 9s ease-in-out infinite; }
+.login-stage { position: relative; width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: rise 0.7s var(--ease-apple) both; }
+.login-logo { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 28px; box-shadow: 0 10px 40px color-mix(in srgb, var(--accent-amber) 35%, transparent); }
+.login-stage h1 { font-size: clamp(30px, 5vw, 40px); letter-spacing: -0.035em; line-height: 1.08; margin: 0 0 10px; }
+.login-lede { margin: 0 0 30px; color: var(--text-secondary); font-size: 17px; line-height: 1.4; }
+.login-field { position: relative; width: 100%; }
+.login-field input { width: 100%; height: 56px; box-sizing: border-box; padding: 20px 56px 0 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elevated); color: var(--text-primary); font: inherit; font-size: 17px; outline: none; transition: border-color 0.2s var(--ease-apple), box-shadow 0.2s var(--ease-apple); }
+.login-field input:focus { border-color: var(--link); box-shadow: 0 0 0 4px color-mix(in srgb, var(--link) 22%, transparent); }
+.login-field label { position: absolute; left: 19px; top: 17px; color: var(--text-secondary); font-size: 17px; pointer-events: none; transform-origin: left top; transition: transform 0.2s var(--ease-apple); }
+.login-field input:focus + label, .login-field input:not(:placeholder-shown) + label { transform: translateY(-9px) scale(0.72); }
+.login-field.has-error input { border-color: var(--fail-text, #d70015); }
+.login-go { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--link); color: #fff; cursor: pointer; transition: opacity 0.2s var(--ease-apple), transform 0.2s var(--ease-apple); }
+.login-go:hover:not(:disabled) { transform: scale(1.06); }
+.login-go:disabled { opacity: 0.28; cursor: default; }
+.login-go:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+.login-spin { width: 16px; height: 16px; border: 2px solid rgba(255, 255, 255, 0.45); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
+.login-error { min-height: 20px; margin: 12px 0 0; color: var(--fail-text, #d70015); font-size: var(--fs-sm); }
+.login-foot { margin: 18px 0 0; display: flex; flex-direction: column; gap: 6px; color: var(--text-tertiary); font-size: 12px; line-height: 1.4; }
+.login-foot code { color: var(--text-secondary); }
+.login-sample { color: var(--warning-text); }
+@keyframes login-breathe { 0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .login-glow, .login-stage, .login-spin { animation: none !important; } .login-field input, .login-field label, .login-go { transition: none; } }

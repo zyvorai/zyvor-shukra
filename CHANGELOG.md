@@ -4,6 +4,10 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: a new sign-in screen
+
+- **A single centred sign-in, apple.com style.** One headline, a soft glow behind the mark, and a rounded API token field with a round arrow button inside it. The label floats up when you type. A rejected token is shown under the field and announced to screen readers, and the arrow stays off until there is something to send. Builds that show sample data say so here, and the screen says plainly that the token stays in the tab's memory and is never stored. Light and dark follow your theme, and the glow stops moving if you prefer reduced motion.
+
 ### Console: connection filters
 
 - **A filter bar on the Connections page.** Chips for verdict (allowed, dropped, and would be blocked when a VM is in audit), direction (from the guest, to the guest), protocol and VM, next to the search box. A chip appears only when at least one event has that value, with a count. Values in one group are alternatives, and the groups and the search all have to hold. The page says how many events match and has a Clear filters button.
