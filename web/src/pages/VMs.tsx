@@ -22,7 +22,7 @@ function roleLine(info?: { role: string }[]) {
   return `vcpu ${n.vcpu} · iothread ${n.iothread} · vhost ${n.vhost} · other ${n.other}`;
 }
 
-export default function VMs() {
+export default function VMs({ open }: { open?: (name: string) => void }) {
   const { data, err } = useAPI<{ vms: VM[] }>('/api/v1/vms', { refreshMs: LIVE_MS });
   const vms = data?.vms || [];
   if (err) return <p className="warning">{err}</p>;
@@ -38,6 +38,11 @@ export default function VMs() {
           </p>
           <p>{roleLine(vm.threadInfo)}</p>
           <p className="uuid">{vm.uuid}</p>
+          {open && (
+            <button type="button" className="primary" onClick={() => open(vm.name)}>
+              Open {vm.name}
+            </button>
+          )}
           <div className="metrics">
             <div><b>—</b><span>guest CPU steal · not measured</span></div>
             <div><b>—</b><span>guest tap flows · not measured</span></div>

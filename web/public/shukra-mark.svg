@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <title>Shukra</title>
+  <defs>
+    <linearGradient id="s-glow" x1="14" y1="8" x2="50" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFC27A"/>
+      <stop offset="1" stop-color="#FF5B1F"/>
+    </linearGradient>
+    <radialGradient id="s-tile" cx="0.3" cy="0.2" r="1.05">
+      <stop stop-color="#26262a"/>
+      <stop offset="1" stop-color="#060607"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#s-tile)"/>
+  <rect x="0.5" y="0.5" width="63" height="63" rx="14.5" stroke="#fff" stroke-opacity="0.1"/>
+  <!-- The host: a ring that watches from outside, open on one side. -->
+  <circle cx="32" cy="32" r="17.5" stroke="url(#s-glow)" stroke-width="4" stroke-linecap="round" stroke-dasharray="86 24" transform="rotate(140 32 32)"/>
+  <!-- The workload it sees. -->
+  <circle cx="32" cy="32" r="6.5" fill="url(#s-glow)"/>
+</svg>
