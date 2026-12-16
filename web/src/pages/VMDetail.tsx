@@ -1,6 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { RoleBar } from '../components/Graphics';
 import { explainPath } from '../explainQuery';
 import { fmtBytes, fmtNs } from '../hist';
 import { LIVE_MS, useAPI } from '../useAPI';
@@ -104,7 +105,7 @@ export default function VMDetail({ name, go }: { name: string; go: (page: string
           <div><dt>PID</dt><dd>{vm?.pid ?? '—'}</dd></div>
           <div><dt>Process</dt><dd>{vm?.comm || '—'}</dd></div>
           <div><dt>Taps</dt><dd>{(vm?.taps || []).join(', ') || '—'}</dd></div>
-          <div><dt>Threads</dt><dd>vcpu {roles.vcpu} · iothread {roles.iothread} · vhost {roles.vhost} · other {roles.other}</dd></div>
+          <div className="facts-wide"><dt>Threads</dt><dd><RoleBar parts={[{ label: 'vcpu', n: roles.vcpu }, { label: 'iothread', n: roles.iothread }, { label: 'vhost', n: roles.vhost }, { label: 'other', n: roles.other }]} /></dd></div>
         </dl>
       </section>
 
