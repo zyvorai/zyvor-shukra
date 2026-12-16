@@ -4,6 +4,11 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: two layout fixes
+
+- **The Overview no longer scrolls sideways.** The soft glow behind the page heading drifts past the right edge of the window, which let the page scroll about 80 to 130 px to the side. The page now clips it.
+- **The "New edges only" checkbox on the Map page sits beside its label.** It had picked up the text-field style and landed above the label.
+
 ### Daemon and console: user accounts
 
 - **People sign in with a name and password; keys stay for tools.** Run the daemon with `-data-dir`, create the first admin with the admin key (`shukractl user add <name> --role admin`), then add people from the console's Users page or `shukractl user`. Roles are admin and read-only. There is no default account or password. Passwords use PBKDF2-HMAC-SHA256, failed sign-ins are rate limited, sessions last 12 hours (2 idle), and removing a user or changing a role or password ends their sessions at once. See [docs/users.md](docs/users.md).

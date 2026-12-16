@@ -716,3 +716,10 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .user-confirm p { margin: 0; align-self: center; }
 .user-add { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
 .user-notice { color: var(--ok-text); font-size: var(--fs-sm); }
+
+/* A checkbox in a toolbar sits beside its label; the toolbar's text-field rules (block, wide, padded) are for text inputs. */
+.toolbar .toolbar-check { display: inline-flex; align-items: center; gap: 8px; padding-bottom: 10px; cursor: pointer; }
+.toolbar .toolbar-check input[type="checkbox"] { display: inline-block; margin: 0; padding: 0; min-width: 0; width: 16px; height: 16px; accent-color: var(--brand); }
+
+/* The hero glow drifts past the window edge; clip it so the page never scrolls sideways. `clip`, not `hidden`, keeps position: sticky working. */
+html, body { overflow-x: clip; }
