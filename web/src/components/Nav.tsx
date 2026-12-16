@@ -27,7 +27,8 @@ export type Page =
   | 'vm'
   | 'health'
   | 'live'
-  | 'baselines';
+  | 'baselines'
+  | 'compare'; // Compare two moments
 
 type NavLink = { page: Page; label: string; blurb: string };
 type NavGroup = { label: string; page?: Page; children?: NavLink[] };
@@ -41,6 +42,7 @@ export const groups: NavGroup[] = [
       { page: 'recorder', label: 'Flight recorder', blurb: 'Bounded per-VM history. Replay the last 60 seconds.' },
       { page: 'live', label: 'Live feed', blurb: 'Events as the daemon records them, with pause, search and a kind filter.' },
       { page: 'explain', label: 'Explain', blurb: 'Why this VM looks slow, from the counters we actually have.' },
+      { page: 'compare', label: 'Compare', blurb: 'What changed for a VM between two moments, ranked, from stored snapshots.' }, // Compare two moments
     ],
   },
   {

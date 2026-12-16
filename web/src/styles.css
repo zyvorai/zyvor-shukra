@@ -597,3 +597,12 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .iso-detail, .iso-more { color: var(--text-secondary); font-size: var(--fs-sm); }
 .iso-limit { color: var(--text-secondary); font-size: var(--fs-sm); }
 @media (max-width: 700px) { .iso-grid { grid-template-columns: 1fr; } }
+/* ---- Compare two moments (page: compare) ---- */
+.compare-how { max-width: 78ch; margin: 0 0 16px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.compare-table th { text-align: left; font-weight: 500; color: var(--text-secondary); padding: 6px 10px; }
+.compare-table td { padding: 8px 10px; vertical-align: top; border-top: 1px solid var(--border, var(--bg-elevated-2)); font-variant-numeric: tabular-nums; }
+.compare-table td:last-child { font-variant-numeric: normal; color: var(--text-secondary); min-width: 260px; }
+.compare-change { font-weight: 600; white-space: nowrap; }
+.compare-change.is-up, .compare-change.is-new { color: var(--warn-text, var(--warn)); }
+.compare-change.is-down, .compare-change.is-gone { color: var(--text-primary); }

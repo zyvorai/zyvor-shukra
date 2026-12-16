@@ -1,6 +1,8 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { compareIncident } from './fixtures_compare';
+
 export const fixtureMode = import.meta.env.VITE_FIXTURE === '1';
 
 const now = '2026-09-19T09:42:10Z';
@@ -220,6 +222,8 @@ export function fixtureResponse(path: string, init?: RequestInit): unknown {
     return { window: url.searchParams.get('window') || '60s', events: filterEvents(vm) };
   }
   if (url.pathname === '/api/v1/incident') {
+    const past = compareIncident(vm || '', url.searchParams.get('at'), Date.now()); // Compare page
+    if (past) return past;
     return { vm: fixture.vms.find((v) => v.name === vm) || { name: vm || '' }, at: url.searchParams.get('at') || now, events: filterEvents(vm), detections: fixture.events.filter((e) => e.kind === 'detection'), isolations: [], allowList: ['10.0.0.0/24', '10.0.9.4'] };
   }
   if (url.pathname === '/api/v1/explain') {
