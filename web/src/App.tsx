@@ -205,17 +205,7 @@ export default function App() {
       />
       <main>
         <div key={page}>
-          {page === 'overview' ? (
-            <header className="hero">
-              <div>
-                <p className="eyebrow">SHUKRA · ZYVOR</p>
-                <h1>Shukra.</h1>
-                <p>eBPF-powered runtime intelligence and security for KVM. Observe, protect, and explain every workload from the host.</p>
-              </div>
-            </header>
-          ) : (
-            hero && <PageHero eyebrow={hero.eyebrow} title={hero.title} lede={hero.lede} tint={hero.tint} />
-          )}
+          {page !== 'overview' && hero && <PageHero eyebrow={hero.eyebrow} title={hero.title} lede={hero.lede} tint={hero.tint} />}
           {body}
         </div>
       </main>

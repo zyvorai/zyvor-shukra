@@ -4,6 +4,13 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: smaller type and motion
+
+- **Smaller, denser text.** Body 14px, card titles 18px, page titles about 26 to 38px, tighter cards and tables. The sizes are variables at the end of `styles.css`.
+- **An orbit on the Overview.** The host as a ring, and each VM it watches as a dot orbiting it, named in a legend below. It is drawn from the live VM list, not a stock picture.
+- **Graphics from real numbers.** Overview counts up to its values, and a ring gauge shows eBPF programs attached out of the total. A VM page shows its threads as one bar split by role.
+- **Motion.** Cards rise in one after another, hover lifts, a slow glow drifts behind headers, and high-severity badges pulse. All of it stops under the OS reduced-motion setting.
+
 ### Console redesign
 
 - **A new Shukra mark.** A ring that watches from outside around the workload it sees, as `web/public/shukra-mark.svg`; it replaces the borrowed Zyvor Z in the console header, the sign-in page, the tab icon and `site/favicon.svg`.
