@@ -29,7 +29,8 @@ export type Page =
   | 'live'
   | 'baselines'
   | 'compare' // Compare two moments
-  | 'map';
+  | 'map'
+  | 'timeline';
 
 type NavLink = { page: Page; label: string; blurb: string };
 type NavGroup = { label: string; page?: Page; children?: NavLink[] };
@@ -44,6 +45,7 @@ export const groups: NavGroup[] = [
       { page: 'live', label: 'Live feed', blurb: 'Events as the daemon records them, with pause, search and a kind filter.' },
       { page: 'explain', label: 'Explain', blurb: 'Why this VM looks slow, from the counters we actually have.' },
       { page: 'compare', label: 'Compare', blurb: 'What changed for a VM between two moments, ranked, from stored snapshots.' }, // Compare two moments
+      { page: 'timeline', label: 'Incident timeline', blurb: 'One lane per VM on a shared time axis: detections, OOM kills, isolations, policy changes and TCP retransmits.' },
     ],
   },
   {
