@@ -4,6 +4,10 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Daemon and console: user accounts
+
+- **People sign in with a name and password; keys stay for tools.** Run the daemon with `-data-dir`, create the first admin with the admin key (`shukractl user add <name> --role admin`), then add people from the console's Users page or `shukractl user`. Roles are admin and read-only. There is no default account or password. Passwords use PBKDF2-HMAC-SHA256, failed sign-ins are rate limited, sessions last 12 hours (2 idle), and removing a user or changing a role or password ends their sessions at once. See [docs/users.md](docs/users.md).
+
 ### Console: a new sign-in screen
 
 - **A single centred sign-in, apple.com style.** One headline, a soft glow behind the mark, and a rounded API token field with a round arrow button inside it. The label floats up when you type. A rejected token is shown under the field and announced to screen readers, and the arrow stays off until there is something to send. Builds that show sample data say so here, and the screen says plainly that the token stays in the tab's memory and is never stored. Light and dark follow your theme, and the glow stops moving if you prefer reduced motion.

@@ -36,7 +36,16 @@ type Keys struct {
 
 // NewWithKeys serves the API with an admin key and, optionally, a read-only key.
 func NewWithKeys(st *state.State, k Keys) http.Handler {
-	return auth(k, routes(st))
+	return NewWithAuth(st, k, nil)
+}
+
+// NewWithAuth serves the API with the shared keys and, when ua is not nil, with user accounts: people sign in
+// with a name and password and then send the session token as a bearer token, exactly like a key. A nil ua
+// means the daemon cannot keep users (no -data-dir), and the sign-in endpoints say so.
+func NewWithAuth(st *state.State, k Keys, ua *UserAuth) http.Handler {
+	mux := routes(st)
+	mountUsers(mux, ua)
+	return authWith(k, ua, mux)
 }
 
 // NewNoAuth serves the API with no bearer check. Only /healthz and /readyz are
@@ -540,11 +549,21 @@ func stream(w http.ResponseWriter, r *http.Request, st *state.State, vm string, 
 	}
 }
 
-func auth(k Keys, next http.Handler) http.Handler {
+func auth(k Keys, next http.Handler) http.Handler { return authWith(k, nil, next) }
+
+// mayWriteAsReadOnly lists the few writes a read-only caller may make: ending their own session and changing
+// their own password.
+func mayWriteAsReadOnly(r *http.Request) bool {
+	return r.Method == http.MethodPost && (r.URL.Path == "/api/v1/auth/logout" || r.URL.Path == "/api/v1/auth/password")
+}
+
+func authWith(k Keys, ua *UserAuth, next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case r.URL.Path == "/" || strings.HasPrefix(r.URL.Path, "/assets/"),
-			r.URL.Path == "/healthz", r.URL.Path == "/readyz":
+			r.URL.Path == "/healthz", r.URL.Path == "/readyz",
+			r.URL.Path == "/api/v1/auth/methods" && r.Method == http.MethodGet,
+			r.URL.Path == "/api/v1/auth/login" && r.Method == http.MethodPost:
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -553,23 +572,46 @@ func auth(k Keys, next http.Handler) http.Handler {
 		// Both keys are always compared so the time taken does not say which one matched.
 		admin := keyMatches(got, k.Admin)
 		readOnly := keyMatches(got, k.ReadOnly)
-		if !admin && !readOnly {
+		role, key, user := "", "", ""
+		var expires time.Time
+		switch {
+		case admin:
+			role, key = "admin", k.Admin
+		case readOnly:
+			role, key = "readonly", k.ReadOnly
+		case ua != nil:
+			// Not a key: it may be a user's session token. The user is looked up on every request, so a removed
+			// user or a changed role takes effect at once.
+			if name, exp, ok := ua.Sessions.Lookup(got); ok {
+				if u, found := ua.Store.Get(name); found {
+					role, user, expires = string(u.Role), name, exp
+				} else {
+					ua.Sessions.RevokeUser(name)
+				}
+			}
+		}
+		if role == "" {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			_, _ = w.Write([]byte(`{"error":"unauthorized"}`))
 			return
 		}
-		if !admin && r.Method != http.MethodGet && r.Method != http.MethodHead {
+		if role != "admin" && r.Method != http.MethodGet && r.Method != http.MethodHead && !mayWriteAsReadOnly(r) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusForbidden)
-			_, _ = w.Write([]byte(`{"error":"this key is read-only"}`))
+			if user != "" {
+				_, _ = w.Write([]byte(`{"error":"this account is read-only"}`))
+			} else {
+				_, _ = w.Write([]byte(`{"error":"this key is read-only"}`))
+			}
 			return
 		}
-		role, key := "readonly", k.ReadOnly
-		if admin {
-			role, key = "admin", k.Admin
+		p := principal{Role: role, Label: clientLabel(r), Remote: r.RemoteAddr, RequestID: requestID(r), User: user, Expires: expires}
+		if user != "" {
+			p.KeyID = "user:" + user
+		} else {
+			p.KeyID = keyID(role, key)
 		}
-		p := principal{KeyID: keyID(role, key), Role: role, Label: clientLabel(r), Remote: r.RemoteAddr, RequestID: requestID(r)}
 		w.Header().Set("X-Request-Id", p.RequestID)
 		next.ServeHTTP(w, withPrincipal(r, p))
 	})

@@ -40,6 +40,8 @@ func run(args []string, out io.Writer) error {
 		return nil
 	}
 	switch args[0] {
+	case "user", "users":
+		return userCmd(args[1:], out)
 	case "status":
 		return statusCmd(args[1:], out)
 	case "programs":

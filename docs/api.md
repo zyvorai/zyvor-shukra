@@ -23,6 +23,7 @@ curl -s -H "Authorization: Bearer $SHUKRA_API_KEY" "$SHUKRA_URL/api/v1/status"
 | every `POST` | the admin key. The read-only key gets `403` |
 
 - The admin key is `SHUKRA_API_KEY`. If it is unset the daemon uses the well-known dev key `shukra` and warns on stderr. `-no-auth` is the only way to serve without a key, and then nothing is checked at all, `POST` included. An empty key never matches.
+- People can also sign in with a name and password and use the session token as a bearer; see [users](users.md).
 - `SHUKRA_READONLY_KEY` adds a second key that can call every `GET`, `/metrics` and the event stream, and cannot change anything. Give that one to Prometheus and dashboards. It must differ from the admin key: the daemon refuses to start if the two are equal.
 - Keys are compared in constant time, and both are always compared so the time taken does not say which one matched. A key never appears in any response, in `/api/v1/doctor`, or in `systemctl show`.
 - The API is plain HTTP unless the daemon runs with `-tls-cert` and `-tls-key` (`SIGHUP` reloads the certificate). On a non-loopback address the daemon warns at start, and [`shukractl doctor`](doctor.md) flags it.

@@ -45,6 +45,7 @@ func helpSections() []helpSection {
 		}},
 		{title: "🛡️  Security", cmds: []helpCmd{
 			{"security <vm>", "Watchlist detections for one VM"},
+			{"user list|add|passwd|role|remove", "Console accounts: name + password sign-in. Needs the admin key and a daemon with -data-dir"},
 			{"isolate <vm>", "Drop the VM's tap traffic except the management allow list. Says if it was not enforced"},
 			{"release <vm>", "Lift an isolation"},
 			{"rules check <file> [--json]", "Validate a detection file offline, before reloading"},

@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/zyvorai/shukra/internal/state"
 )
@@ -22,6 +23,8 @@ type principal struct {
 	Label     string
 	Remote    string
 	RequestID string
+	User      string    // the signed-in user's name; empty for an API key
+	Expires   time.Time // when a user's session ends at the latest; zero for a key
 }
 
 func (p principal) encode(op string) string {
