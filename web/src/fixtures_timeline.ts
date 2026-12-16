@@ -6,8 +6,11 @@
  * fall outside every window, so these are placed relative to the moment of the request. The page adds
  * timeline=1 to its requests (the daemon ignores it) to reach this.
  */
+// One clock per page load, so the same event has the same time in every endpoint, as it does from a real daemon.
+const LOADED_AT = Date.now();
+
 export function timelineFixture(url: URL): unknown {
-  const t = Date.now();
+  const t = LOADED_AT;
   const ago = (min: number) => new Date(t - min * 60_000).toISOString();
   const ev = (kind: string, min: number, vm: string, more: Record<string, unknown> = {}) => ({ product: 'shukra', kind, ts: ago(min), vm: { name: vm }, attribution: 'qemu-process', guest_attributed: false, ...more });
   const events = [
