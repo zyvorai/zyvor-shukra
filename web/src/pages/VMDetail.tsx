@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { RoleBar } from '../components/Graphics';
+import { PressureStrip } from '../components/Pressure';
+import { gauges } from '../pressure';
 import { explainPath } from '../explainQuery';
 import { fmtBytes, fmtNs } from '../hist';
 import { LIVE_MS, useAPI } from '../useAPI';
@@ -107,6 +109,12 @@ export default function VMDetail({ name, go }: { name: string; go: (page: string
           <div><dt>Taps</dt><dd>{(vm?.taps || []).join(', ') || '—'}</dd></div>
           <div className="facts-wide"><dt>Threads</dt><dd><RoleBar parts={[{ label: 'vcpu', n: roles.vcpu }, { label: 'iothread', n: roles.iothread }, { label: 'vhost', n: roles.vhost }, { label: 'other', n: roles.other }]} /></dd></div>
         </dl>
+      </section>
+
+      <section className="card pressure-card">
+        <p className="eyebrow">Pressure</p>
+        <PressureStrip gauges={gauges({ sched: s, block: b, mem: m })} />
+        <p className="hint">Levels are rules of thumb: CPU wait 1% some and 5% severe, I/O queue and memory stalls 1 ms some and 10 ms severe. The measured number is always shown.</p>
       </section>
 
       <div className="tiles">

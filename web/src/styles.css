@@ -535,3 +535,30 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
   .palette-scrim { padding-top: 8vh; }
   .vm-head { gap: 16px; }
 }
+
+/* ---- Pressure strip and who-hurt-whom grid -------------------------------------------------- */
+.pressure { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.pressure.compact { gap: 10px; margin-top: 12px; }
+.gauge { min-width: 0; }
+.gauge-head { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
+.gauge-head b { color: var(--text-primary); font-variant-numeric: tabular-nums; font-weight: 600; }
+.gauge-bar { height: 6px; margin: 6px 0 4px; border-radius: 99px; background: var(--bg-elevated-2); overflow: hidden; }
+.gauge-bar span { display: block; height: 100%; border-radius: 99px; background: var(--ok); transform-origin: left; animation: grow 0.8s var(--ease-apple) both; animation-delay: calc(0.15s + var(--i, 0) * 0.08s); }
+.gauge.is-some .gauge-bar span { background: var(--warn); }
+.gauge.is-severe .gauge-bar span { background: var(--fail); }
+.gauge.is-none .gauge-bar span { background: transparent; }
+.gauge-word { font-size: 11px; color: var(--text-tertiary); }
+.gauge.is-some .gauge-word { color: var(--warn-text, var(--warn)); }
+.gauge.is-severe .gauge-word { color: var(--fail-text, var(--fail)); }
+.pressure-card { margin-bottom: 20px; }
+.matrix-scroll { overflow-x: auto; margin: 10px 0 4px; }
+.matrix { border-collapse: separate; border-spacing: 4px; width: 100%; font-size: var(--fs-sm); }
+.matrix th { text-align: left; font-weight: 500; color: var(--text-secondary); padding: 4px 8px; vertical-align: bottom; }
+.matrix tbody th { color: var(--text-primary); min-width: 170px; }
+.matrix tbody th small { display: block; font-size: 11px; color: var(--text-tertiary); font-weight: 400; }
+.matrix td { text-align: center; padding: 10px 8px; border-radius: 10px; min-width: 88px; }
+.matrix td.cold { color: var(--text-tertiary); background: var(--bg-elevated-2); }
+.matrix td.hot { background: color-mix(in srgb, var(--fail) calc(var(--heat) * 70%), var(--bg-elevated-2)); color: var(--text-primary); animation: rise 0.5s var(--ease-apple) both; }
+.matrix td b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+.matrix td span { font-size: 11px; color: var(--text-secondary); }
+@media (max-width: 900px) { .pressure { grid-template-columns: 1fr; } }

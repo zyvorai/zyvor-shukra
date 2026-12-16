@@ -4,6 +4,11 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: pressure and who-hurt-whom
+
+- **A pressure strip on every VM.** Three readings from numbers the daemon already measures: CPU wait (the share of the time its vCPUs wanted a host CPU and waited), I/O queue (the worst p99 time a block request waited) and memory (host reclaim stalls of the VMM process, or an OOM kill). Each has the measured value, a bar and a word (calm, some pressure, severe pressure), so colour is never the only signal. The strip is on each card of the Virtual machines page and on the VM page. A VM the daemon has not measured says "not measured" and shows no number. The cut-offs are rules of thumb (CPU wait 1% and 5%, I/O and memory 1 ms and 10 ms) and are written on the VM page.
+- **A who-hurt-whom grid on the Contention page.** Rows are the VMs that lost CPU, columns are the VMs that took it, then the VM's own threads and host tasks. A darker cell is a bigger share of that row's lost CPU, each row adds up to 100%, and a VM name opens its page.
+
 ### Console: accessibility and polish
 
 - The Overview gauge now sits beside a short note on how many programs are attached.

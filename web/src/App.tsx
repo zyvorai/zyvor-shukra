@@ -182,7 +182,7 @@ export default function App() {
     explain: <Explain />,
     kvm: <KVM />,
     sched: <Sched />,
-    contention: <Contention />,
+    contention: <Contention open={openVM} />,
     advice: <Advice />,
     block: <Block />,
     memory: <Memory />,

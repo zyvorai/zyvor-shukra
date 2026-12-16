@@ -1,7 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import ContentionMatrix from '../components/ContentionMatrix';
 import { fmtNs } from '../hist';
+import { buildMatrix } from '../matrix';
 import { LIVE_MS, useAPI } from '../useAPI';
 
 type Pair = { victim: string; culprit: string; preemptedNs: number; share: number };
@@ -52,12 +54,13 @@ function Table({ title, empty, cols, rows }: { title: string; empty: string; col
   );
 }
 
-export default function Contention() {
+export default function Contention({ open }: { open?: (vm: string) => void }) {
   const { data, err } = useAPI<Body>('/api/v1/trace/contention', { refreshMs: LIVE_MS });
   const window = data ? (data.window === 'lifetime' ? 'since the daemon attached' : `last ${data.window}`) : '…';
   return (
     <div>
       {err && <p className="warning">{err}</p>}
+      <ContentionMatrix matrix={buildMatrix(data?.victims ?? [], data?.pairs ?? [])} open={open} />
       <Table
         title={`Whose CPU another VM took (${window})`}
         empty="No VM took another VM's CPU in this window."
