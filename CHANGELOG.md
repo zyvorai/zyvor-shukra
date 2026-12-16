@@ -4,6 +4,10 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### CI: always use the newest Go patch release
+
+- The workflows asked for `1.27.x` and took whatever Go the runner image had cached (1.27.4), which carries GO-2026-7052 in the standard library's HTTP/2 client and failed `govulncheck`. They now set `check-latest: true`, so CI and release builds use the current 1.27 patch (1.27.5 fixes it).
+
 ### Console: two layout fixes
 
 - **The Overview no longer scrolls sideways.** The soft glow behind the page heading drifts past the right edge of the window, which let the page scroll about 80 to 130 px to the side. The page now clips it.
