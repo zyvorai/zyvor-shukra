@@ -48,3 +48,14 @@ export function applyThemePref(pref: ThemePref): Theme {
 export function nextThemePref(pref: ThemePref): ThemePref {
   return THEME_PREFS[(THEME_PREFS.indexOf(pref) + 1) % THEME_PREFS.length];
 }
+
+/** Where a radiogroup keypress lands: arrows step and wrap, Home and End jump. Null for any other key. */
+export function stepThemePref(pref: ThemePref, key: string): ThemePref | null {
+  const at = THEME_PREFS.indexOf(pref);
+  const n = THEME_PREFS.length;
+  if (key === 'ArrowRight' || key === 'ArrowDown') return THEME_PREFS[(at + 1) % n];
+  if (key === 'ArrowLeft' || key === 'ArrowUp') return THEME_PREFS[(at + n - 1) % n];
+  if (key === 'Home') return THEME_PREFS[0];
+  if (key === 'End') return THEME_PREFS[n - 1];
+  return null;
+}

@@ -67,14 +67,14 @@ export default function Live() {
           Clear
         </button>
         <span className={`live-state is-${state}`} role="status">
-          <i /> {state === 'live' ? 'Live' : state === 'connecting' ? 'Connecting' : 'Reconnecting'}
+          <i aria-hidden /> {state === 'live' ? 'Live' : state === 'connecting' ? 'Connecting' : 'Reconnecting'}
         </span>
       </div>
       {kinds.length > 1 && (
         <p className="chips" role="group" aria-label="Filter by kind">
-          <button type="button" className={kind === '' ? 'on' : ''} onClick={() => setKind('')}>All</button>
+          <button type="button" className={kind === '' ? 'on' : ''} aria-pressed={kind === ''} onClick={() => setKind('')}>All</button>
           {kinds.map((k) => (
-            <button key={k} type="button" className={kind === k ? 'on' : ''} onClick={() => setKind(kind === k ? '' : k)}>
+            <button key={k} type="button" className={kind === k ? 'on' : ''} aria-pressed={kind === k} onClick={() => setKind(kind === k ? '' : k)}>
               {k}
             </button>
           ))}
