@@ -549,8 +549,6 @@ func stream(w http.ResponseWriter, r *http.Request, st *state.State, vm string, 
 	}
 }
 
-func auth(k Keys, next http.Handler) http.Handler { return authWith(k, nil, next) }
-
 // mayWriteAsReadOnly lists the few writes a read-only caller may make: ending their own session and changing
 // their own password.
 func mayWriteAsReadOnly(r *http.Request) bool {
