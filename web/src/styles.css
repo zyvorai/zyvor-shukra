@@ -576,7 +576,7 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .flow-chip-count { font-variant-numeric: tabular-nums; opacity: 0.8; }
 .investigation-table tr[tabindex] { cursor: pointer; }
 .investigation-table tr.is-selected { background: color-mix(in srgb, var(--info) 14%, transparent); }
-.flow-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 40; overflow: auto; padding: 16px; background: var(--bg-elevated-2); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25); }
+.flow-panel { position: fixed; top: 48px; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 40; overflow: auto; padding: 16px; background: var(--bg-elevated-2); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25); }
 .flow-panel header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .flow-panel h3 { margin: 0; }
 .flow-panel dl { margin: 0; display: grid; gap: 8px; }

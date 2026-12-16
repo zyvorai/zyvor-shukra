@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import type { Ev } from '../eventView';
 
 const FIRST = ['ts', 'kind', 'vm', 'attribution', 'guest_attributed', 'proto', 'src', 'dst', 'dport', 'iface', 'blocked', 'policy'];
@@ -31,7 +32,7 @@ export default function FlowPanel({ event, onClose }: { event: Ev; onClose: () =
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
+  const panel = (
     <aside className="flow-panel" role="complementary" aria-label="Event details">
       <header>
         <h3>{String(event.kind ?? 'Event')}</h3>
@@ -49,4 +50,6 @@ export default function FlowPanel({ event, onClose }: { event: Ev; onClose: () =
       </dl>
     </aside>
   );
+  // Rendered into the page body: inside an animated card, position: fixed would be measured from that card, not the window.
+  return typeof document === 'undefined' ? panel : createPortal(panel, document.body);
 }
