@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { stepThemePref, type ThemePref } from '../theme';
 import { HEADLINE, worstOf, type Check } from '../healthView';
 import { useAPI } from '../useAPI';
+import AccountMenu from './AccountMenu'; // user accounts
+import { canSee, type Me } from '../users';
 
 export type Page =
   | 'overview'
@@ -30,7 +32,8 @@ export type Page =
   | 'baselines'
   | 'compare' // Compare two moments
   | 'map'
-  | 'timeline';
+  | 'timeline'
+  | 'users'; // user accounts
 
 type NavLink = { page: Page; label: string; blurb: string };
 type NavGroup = { label: string; page?: Page; children?: NavLink[] };
@@ -76,6 +79,7 @@ export const groups: NavGroup[] = [
       { page: 'actions', label: 'Actions', blurb: 'Proposed isolations waiting for a decision, and what responses did.' },
       { page: 'baselines', label: 'Baselines', blurb: 'What each VM normally does, so a first sighting stands out. Forget one to learn again.' },
       { page: 'policy', label: 'Egress policy', blurb: 'Which networks each VM may start connections to: audited first, then enforced with a timer that reverts it.' },
+      { page: 'users', label: 'Users', blurb: 'Who can sign in, and whether they can change things. Admins only.' }, // user accounts
       { page: 'isolate', label: 'Isolate', blurb: 'Cut a VM off except the management network. Needs the tap program and an allow list.' },
     ],
   },
@@ -91,6 +95,8 @@ export default function Nav({
   onThemePref,
   onSearch,
   onLogout,
+  who = null,
+  onChangePassword = () => {},
 }: {
   page: Page;
   setPage: (p: Page) => void;
@@ -98,6 +104,8 @@ export default function Nav({
   onThemePref: (t: ThemePref) => void;
   onSearch: () => void;
   onLogout: () => void;
+  who?: Me | null; // user accounts
+  onChangePassword?: () => void;
 }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const doctor = useAPI<{ checks?: Check[] }>('/api/v1/doctor', { refreshMs: 30000 });
@@ -151,7 +159,7 @@ export default function Nav({
                 </button>
                 <div className={`mega-panel${openGroup === g.label ? ' open' : ''}`} role="region" aria-label={g.label}>
                   <div className="mega-grid">
-                    {g.children.map((c) => (
+                    {g.children.filter((c) => canSee(c.page, who)).map((c) => (
                       <button
                         key={c.page}
                         type="button"
@@ -225,12 +233,7 @@ export default function Nav({
               </button>
             ))}
           </div>
-          <button type="button" className="theme-toggle" onClick={onLogout} aria-label="Log out" title="Log out">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
-              <path d="M15 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8" />
-              <path d="M10 12h11m0 0-3.5-3.5M21 12l-3.5 3.5" />
-            </svg>
-          </button>
+          <AccountMenu who={who} onChangePassword={onChangePassword} onLogout={onLogout} /> {/* user accounts */}
         </div>
       </div>
     </nav>

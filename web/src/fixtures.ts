@@ -3,6 +3,7 @@
 
 import { compareIncident } from './fixtures_compare';
 import { timelineFixture } from './fixtures_timeline'; // incident timeline
+import { usersFixture } from './fixtures_users'; // user accounts
 
 export const fixtureMode = import.meta.env.VITE_FIXTURE === '1';
 
@@ -79,6 +80,8 @@ export const fixture = {
 
 export function fixtureResponse(path: string, init?: RequestInit): unknown {
   const url = new URL(path, 'http://shukra.local');
+  const account = usersFixture(url, init); // user accounts: undefined means not one of theirs
+  if (account !== undefined) return account;
   if (url.searchParams.has('timeline')) return timelineFixture(url); // incident timeline
   const vm = url.searchParams.get('vm');
   if (url.pathname === '/api/v1/status') return fixture.status;
