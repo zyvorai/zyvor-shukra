@@ -606,3 +606,25 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .compare-change { font-weight: 600; white-space: nowrap; }
 .compare-change.is-up, .compare-change.is-new { color: var(--warn-text, var(--warn)); }
 .compare-change.is-down, .compare-change.is-gone { color: var(--text-primary); }
+/* ---- Dependency map ------------------------------------------------------------------------- */
+.depmap-scroll { overflow-x: auto; margin: 10px 0; }
+.depmap { width: 100%; min-width: 640px; height: auto; font-size: 12px; }
+.depmap text { fill: var(--text-primary); }
+.depmap .dm-sub { fill: var(--text-secondary); font-size: 10px; }
+.dm-edge { fill: none; stroke: var(--accent-cyan); stroke-opacity: 0.6; stroke-linecap: round; }
+.dm-edge.is-host { stroke-dasharray: 7 5; stroke: var(--text-tertiary); }
+.dm-edge.is-new { stroke: var(--accent-amber); stroke-opacity: 0.85; }
+.dm-edge.is-drop { stroke: var(--fail, #d70015); stroke-opacity: 0.85; }
+.depmap .dm-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; fill: var(--warning-text); paint-order: stroke; stroke: var(--bg-elevated); stroke-width: 3px; }
+.dm-vm { cursor: pointer; }
+.dm-vm circle { fill: var(--accent-cyan); stroke: var(--bg-elevated); stroke-width: 2; }
+.dm-vm.is-focus circle { stroke: var(--text-primary); stroke-width: 3; }
+.dm-vm:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 4px; }
+.dm-group rect { fill: var(--bg-elevated-2); stroke: var(--border); stroke-width: 1.5; }
+.dm-group.is-more rect { stroke-dasharray: 3 2; }
+.dm-legend { list-style: none; padding: 0; margin: 6px 0 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-sm); color: var(--text-secondary); }
+.dm-key { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--accent-cyan); vertical-align: middle; margin-right: 6px; }
+.dm-key.is-host { border-top-style: dashed; border-top-color: var(--text-tertiary); }
+.dm-key.is-new { border-top-color: var(--accent-amber); }
+.dm-key.is-drop { border-top-color: var(--fail, #d70015); }
+.dm-caption { text-align: left; color: var(--text-secondary); font-size: var(--fs-sm); padding-bottom: 6px; }

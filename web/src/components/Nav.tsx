@@ -28,7 +28,8 @@ export type Page =
   | 'health'
   | 'live'
   | 'baselines'
-  | 'compare'; // Compare two moments
+  | 'compare' // Compare two moments
+  | 'map';
 
 type NavLink = { page: Page; label: string; blurb: string };
 type NavGroup = { label: string; page?: Page; children?: NavLink[] };
@@ -62,6 +63,7 @@ export const groups: NavGroup[] = [
     label: 'Network',
     children: [
       { page: 'connections', label: 'Host connections', blurb: 'The QEMU process\'s connects, and the guest\'s own from its tap.' },
+      { page: 'map', label: 'Dependency map', blurb: 'Which VM connects to which networks and sites, how often, and what is new to its baseline.' },
       { page: 'drops', label: 'Drops', blurb: 'Packets the kernel dropped on VM taps, and whether Shukra dropped them.' },
     ],
   },
