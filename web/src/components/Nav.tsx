@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useEffect, useRef, useState } from 'react';
-import type { ThemePref } from '../theme';
+import { stepThemePref, type ThemePref } from '../theme';
 import { HEADLINE, worstOf, type Check } from '../healthView';
 import { useAPI } from '../useAPI';
 
@@ -164,7 +164,7 @@ export default function Nav({
                 </div>
               </div>
             ) : (
-              <button key={g.page} type="button" className={page === g.page ? 'active' : ''} onClick={() => setPage(g.page as Page)}>
+              <button key={g.page} type="button" className={page === g.page ? 'active' : ''} aria-current={page === g.page ? 'page' : undefined} onClick={() => setPage(g.page as Page)}>
                 {g.label}
               </button>
             ),
@@ -184,13 +184,26 @@ export default function Nav({
               <i />
             </button>
           )}
-          <div className="theme-switch" role="radiogroup" aria-label="Appearance">
+          <div
+            className="theme-switch"
+            role="radiogroup"
+            aria-label="Appearance"
+            onKeyDown={(e) => {
+              const next = stepThemePref(themePref, e.key);
+              if (!next) return;
+              e.preventDefault();
+              onThemePref(next);
+              e.currentTarget.querySelector<HTMLElement>(`[data-pref="${next}"]`)?.focus();
+            }}
+          >
             {(['dark', 'light', 'system'] as ThemePref[]).map((t) => (
               <button
                 key={t}
                 type="button"
                 role="radio"
                 aria-checked={themePref === t}
+                data-pref={t}
+                tabIndex={themePref === t ? 0 : -1}
                 aria-label={t === 'system' ? 'Match the system' : t === 'dark' ? 'Dark' : 'Light'}
                 title={t === 'system' ? 'System' : t === 'dark' ? 'Dark' : 'Light'}
                 className={themePref === t ? 'on' : ''}

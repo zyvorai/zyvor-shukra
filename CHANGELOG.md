@@ -4,6 +4,16 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: accessibility and polish
+
+- The Overview gauge now sits beside a short note on how many programs are attached.
+- The glow behind page headers fades out smoothly instead of ending in a hard edge.
+- The appearance switch works with the arrow keys, Home and End, and only the chosen option is a tab stop.
+- The search box and the shortcuts list keep keyboard focus inside them, and the search box announces how many results match.
+- The Health banner, the Live feed state and status messages are announced to screen readers; the kind filters report whether they are on.
+- Secondary and tertiary text, links and status labels are darker in the light theme and lighter in the dark theme, so all text meets 4.5:1 contrast.
+- On narrow screens the menus fit the screen and scroll, long values wrap, and the shortcuts list no longer clips.
+
 ### Console: Health, Live feed and Baselines
 
 The daemon already served `/api/v1/doctor`, `/api/v1/stream`, `/api/v1/baseline` and `/api/v1/export`, and the console used none of them. It does now.

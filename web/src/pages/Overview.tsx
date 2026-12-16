@@ -42,7 +42,16 @@ export default function Overview() {
           <div><b><CountUp value={data?.detections} /></b><span>detections</span></div>
           <div><b>{data?.mode ?? '—'}</b><span>mode</span></div>
         </div>
-        {data && data.programsTotal > 0 && <Ring share={data.programsAttached / data.programsTotal} label={`${data.programsAttached}/${data.programsTotal}`} sub="eBPF programs attached" />}
+        {data && data.programsTotal > 0 && (
+          <div className="ring-row">
+            <Ring share={data.programsAttached / data.programsTotal} label={`${data.programsAttached}/${data.programsTotal}`} sub="eBPF programs attached" />
+            <p className="ring-note">
+              {data.programsAttached === data.programsTotal
+                ? 'Every program is attached.'
+                : `${data.programsTotal - data.programsAttached} not attached. A missing one does not stop the others; the Programs page says which.`}
+            </p>
+          </div>
+        )}
         {err && <p className="warning">{err}</p>}
       </section>
       <section className="card">

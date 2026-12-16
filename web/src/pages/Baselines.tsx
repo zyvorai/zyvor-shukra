@@ -63,7 +63,7 @@ export default function Baselines() {
                 <th>Learned</th>
                 <th>Alerts today</th>
                 <th>Suppressed</th>
-                <th />
+                <th><span className="sr-only">Details</span></th>
               </tr>
             </thead>
             <tbody>
@@ -75,7 +75,7 @@ export default function Baselines() {
                   <td>{r.alertsToday}</td>
                   <td>{r.suppressed}</td>
                   <td>
-                    <button type="button" className="link" onClick={() => { setPicked(picked === r.vm ? '' : r.vm); setConfirming(false); setResult(null); }}>
+                    <button type="button" className="link" aria-expanded={picked === r.vm} aria-label={`${picked === r.vm ? 'Hide' : 'What it learned'}: ${r.vm}`} onClick={() => { setPicked(picked === r.vm ? '' : r.vm); setConfirming(false); setResult(null); }}>
                       {picked === r.vm ? 'Hide' : 'What it learned'}
                     </button>
                   </td>

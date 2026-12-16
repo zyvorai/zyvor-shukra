@@ -42,10 +42,10 @@ export default function Health() {
 
   return (
     <div>
-      {err && <p className="warning">{err}</p>}
+      {err && <p className="warning" role="alert">{err}</p>}
       <section className={`card health-banner is-${worst}`}>
         <div className="health-mark" aria-hidden />
-        <div>
+        <div aria-live="polite" aria-atomic="true">
           <p className="eyebrow">Doctor</p>
           <h3>{data ? HEADLINE[worst] : 'Checking…'}</h3>
           {data && (
@@ -67,7 +67,7 @@ export default function Health() {
           </button>
         </div>
       </section>
-      {note && <p className="hint">{note}</p>}
+      {note && <p className="hint" role="status">{note}</p>}
       {data && checks.length === 0 && <p className="empty-state">The daemon returned no checks.</p>}
       <ul className="checks">
         {sortChecks(checks).map((c) => {

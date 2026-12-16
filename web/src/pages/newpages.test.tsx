@@ -24,3 +24,13 @@ test('baselines render before any data without inventing a VM list', () => {
   expect(html).toContain('0 VMs with a baseline');
   expect(html).not.toContain('Baselines are off');
 });
+
+test('the health banner announces changes politely', () => {
+  expect(renderToStaticMarkup(<Health />)).toContain('aria-live="polite"');
+});
+
+test('the live feed filter buttons only exist with kinds, and the state is a status region', () => {
+  const html = renderToStaticMarkup(<Live />);
+  expect(html).toContain('role="status"');
+  expect(html).not.toContain('aria-pressed');
+});

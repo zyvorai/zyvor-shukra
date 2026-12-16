@@ -49,6 +49,9 @@ export default function CommandPalette({ items: base, onRun, onClose }: { items:
     } else if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
+    } else if (e.key === 'Tab') {
+      // The input is the only stop in this dialog, so keep focus from leaking to the page behind it.
+      e.preventDefault();
     }
   }
 
@@ -69,6 +72,7 @@ export default function CommandPalette({ items: base, onRun, onClose }: { items:
             aria-label="Search"
             role="combobox"
             aria-expanded="true"
+            aria-autocomplete="list"
             aria-controls="palette-list"
             aria-activedescendant={results[index] ? `palette-${results[index].id}` : undefined}
             autoComplete="off"
@@ -76,8 +80,11 @@ export default function CommandPalette({ items: base, onRun, onClose }: { items:
           />
           <kbd>esc</kbd>
         </div>
+        <p className="sr-only" role="status">
+          {query === '' ? '' : results.length === 0 ? 'No results' : `${results.length} result${results.length === 1 ? '' : 's'}`}
+        </p>
         <ul id="palette-list" className="palette-list" role="listbox" ref={listRef}>
-          {results.length === 0 && <li className="palette-empty">Nothing matches &ldquo;{query}&rdquo;.</li>}
+          {results.length === 0 && <li className="palette-empty" role="presentation">Nothing matches &ldquo;{query}&rdquo;.</li>}
           {results.map((r, i) => {
             const header = r.group !== lastGroup ? r.group : '';
             lastGroup = r.group;
@@ -123,6 +130,7 @@ const SHORTCUTS: [string, string][] = [
 
 export function ShortcutHelp({ onClose }: { onClose: () => void }) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const doneRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
     ref.current?.focus();
@@ -137,7 +145,13 @@ export function ShortcutHelp({ onClose }: { onClose: () => void }) {
         aria-label="Keyboard shortcuts"
         tabIndex={-1}
         ref={ref}
-        onKeyDown={(e) => e.key === 'Escape' && onClose()}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') onClose();
+          else if (e.key === 'Tab') {
+            e.preventDefault();
+            doneRef.current?.focus();
+          }
+        }}
       >
         <h2>Keyboard shortcuts</h2>
         <dl>
@@ -148,7 +162,7 @@ export function ShortcutHelp({ onClose }: { onClose: () => void }) {
             </div>
           ))}
         </dl>
-        <button type="button" onClick={onClose}>
+        <button type="button" ref={doneRef} onClick={onClose}>
           Done
         </button>
       </div>
