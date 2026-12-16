@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { expect, test } from 'vitest';
-import { buildHash, parseRoute } from './route';
+import { buildHash, hashParams, parseRoute } from './route';
 import { nextThemePref, parseThemePref, resolveTheme } from './theme';
 
 const known = ['overview', 'vms', 'explain', 'vm'];
@@ -34,4 +34,13 @@ test('system follows the OS and the other two do not', () => {
   expect(resolveTheme('light', true)).toBe('light');
   expect(nextThemePref('dark')).toBe('light');
   expect(nextThemePref('system')).toBe('dark');
+});
+
+test('extra page state rides along in the hash and does not change which page opens', () => {
+  const extra = new URLSearchParams([['verdict', 'dropped'], ['page', 'evil'], ['name', 'evil']]);
+  const h = buildHash('connections', '', extra);
+  expect(h).toBe('page=connections&verdict=dropped');
+  expect(parseRoute('#' + h, [...known, 'connections'])).toEqual({ page: 'connections', vm: '' });
+  expect(hashParams('#' + h).getAll('verdict')).toEqual(['dropped']);
+  expect(buildHash('explain')).toBe('page=explain');
 });

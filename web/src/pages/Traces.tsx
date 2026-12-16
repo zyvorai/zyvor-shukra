@@ -3,8 +3,12 @@
 
 import HostBanner from '../components/HostBanner';
 import LatencyHist from '../components/LatencyHist';
-import { useState } from 'react';
-import { type Ev, hasText, inVM, newestFirst, NO_VM, page, PAGE } from '../eventView';
+import FlowFilterBar from '../components/FlowFilterBar';
+import FlowPanel from '../components/FlowPanel';
+import { useEffect, useState } from 'react';
+import { type Ev, newestFirst, NO_VM, page, PAGE } from '../eventView';
+import { applyFilters, chipsFor, EMPTY_FILTER, eventKey, type FilterState, fromQuery, isActive, toQuery } from '../flowFilter';
+import { buildHash, hashParams } from '../route';
 import { fmtBytes, fmtNs } from '../hist';
 import { LIVE_MS, useAPI } from '../useAPI';
 
@@ -157,7 +161,7 @@ export function Programs() {
  * A table of events, newest first, that shows PAGE rows and says how many more there are. A long list is the
  * normal case on a busy host, so the count is always stated and nothing is silently cut off.
  */
-export function LimitedTrace({ title, rows, cols, format, filtered }: { title: string; rows: Row[]; cols: string[]; format?: Record<string, (v: unknown) => string>; filtered: boolean }) {
+export function LimitedTrace({ title, rows, cols, format, filtered, onRowClick, selectedKey }: { title: string; rows: Row[]; cols: string[]; format?: Record<string, (v: unknown) => string>; filtered: boolean; onRowClick?: (row: Row) => void; selectedKey?: string }) {
   const [limit, setLimit] = useState(PAGE);
   const p = page(newestFirst(rows as Ev[]), limit);
   return (
@@ -167,6 +171,8 @@ export function LimitedTrace({ title, rows, cols, format, filtered }: { title: s
       rows={p.shown}
       cols={cols}
       format={format}
+      onRowClick={onRowClick}
+      selectedKey={selectedKey}
       empty={filtered ? 'Nothing matches this filter.' : 'None seen yet.'}
     >
       {p.total > 0 && (
@@ -183,6 +189,7 @@ export function LimitedTrace({ title, rows, cols, format, filtered }: { title: s
   );
 }
 
+const TABLE_KINDS = new Set(['tcp_connect', 'tcp_retransmit', 'guest_connect', 'guest_flow', 'guest_inbound', 'guest_dns', 'guest_tls']);
 const vmCell = (v: unknown) => String((v as { name?: string } | undefined)?.name ?? '—');
 const droppedCell = (v: unknown) => (v ? 'dropped' : '—');
 const yesCell = (v: unknown) => (v ? 'yes' : '—');
@@ -190,38 +197,36 @@ const yesCell = (v: unknown) => (v ? 'yes' : '—');
 export function Connections() {
   const { data, err } = useAPI<{ events: Row[] }>('/api/v1/events', { refreshMs: LIVE_MS });
   const tap = useAPI<{ rows: Row[] }>('/api/v1/trace/tap', { refreshMs: LIVE_MS });
-  const vms = useAPI<{ vms?: { name: string }[] }>('/api/v1/vms');
-  const [vm, setVM] = useState('');
-  const [q, setQ] = useState('');
-  const all = (data?.events || []).filter((e) => inVM(e, vm) && hasText(e, q));
+  const [filter, setFilter] = useState<FilterState>(() => (typeof window === 'undefined' ? EMPTY_FILTER : fromQuery(hashParams(window.location.hash))));
+  const [open, setOpen] = useState<Row | null>(null);
+  // The filter lives in the URL hash so a filtered view can be shared and survives a reload. replaceState does
+  // not fire hashchange and does not pile up history entries on every keystroke.
+  function change(f: FilterState) {
+    setFilter(f);
+    const h = '#' + buildHash('connections', '', toQuery(f));
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + h);
+  }
+  useEffect(() => {
+    const onHash = () => setFilter(fromQuery(hashParams(window.location.hash)));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  // Only the kinds these tables show count towards the chips and the "N of M".
+  const shown = (data?.events || []).filter((e) => TABLE_KINDS.has(String(e.kind)));
+  const all = applyFilters(shown, filter);
   const host = all.filter((e) => e.kind === 'tcp_connect' || e.kind === 'tcp_retransmit');
   const guest = all.filter((e) => e.kind === 'guest_connect' || e.kind === 'guest_flow' || e.kind === 'guest_inbound');
   const names = all.filter((e) => e.kind === 'guest_dns');
   const hellos = all.filter((e) => e.kind === 'guest_tls');
-  const filtered = vm !== '' || q.trim() !== '';
+  const filtered = isActive(filter);
+  const selectedKey = open ? eventKey(open) : undefined;
+  const click = { onRowClick: (r: Row) => setOpen(open && eventKey(open) === eventKey(r) ? null : r), selectedKey };
   return (
     <div>
       <HostBanner />
-      <div className="toolbar">
-        <label>
-          Show
-          <select value={vm} onChange={(e) => setVM(e.target.value)} aria-label="Filter by VM">
-            <option value="">everything</option>
-            <option value={NO_VM}>host processes (no VM)</option>
-            {(vms.data?.vms ?? []).map((v) => (
-              <option key={v.name} value={v.name}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Search
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="address, port or name" aria-label="Search connections" />
-        </label>
-      </div>
+      <FlowFilterBar chips={chipsFor(shown, filter)} filter={filter} onChange={change} matching={all.length} total={shown.length} />
       {err && <p className="warning">{err}</p>}
-      <LimitedTrace title="Host connections" rows={host} cols={['ts', 'kind', 'dst', 'dport', 'attribution', 'guest_attributed']} filtered={filtered} />
+      <LimitedTrace title="Host connections" rows={host} cols={['ts', 'kind', 'dst', 'dport', 'attribution', 'guest_attributed']} filtered={filtered} {...click} />
       {(guest.length > 0 || filtered) && (
         <LimitedTrace
           title="Guest connections, connections into the guest, and UDP flows (seen on the VM tap)"
@@ -229,6 +234,7 @@ export function Connections() {
           cols={['ts', 'vm', 'kind', 'proto', 'src', 'dst', 'dport', 'blocked', 'attribution', 'guest_attributed']}
           format={{ vm: vmCell, blocked: droppedCell }}
           filtered={filtered}
+          {...click}
         />
       )}
       {(names.length > 0 || filtered) && (
@@ -238,6 +244,7 @@ export function Connections() {
           cols={['ts', 'vm', 'dns_name', 'qtype', 'src', 'dst', 'blocked']}
           format={{ vm: vmCell, blocked: droppedCell }}
           filtered={filtered}
+          {...click}
         />
       )}
       {(hellos.length > 0 || filtered) && (
@@ -247,18 +254,20 @@ export function Connections() {
           cols={['ts', 'vm', 'sni', 'alpn', 'tls_version', 'dst', 'dport', 'ja3', 'ech', 'tls_truncated', 'blocked']}
           format={{ vm: vmCell, blocked: droppedCell, ech: yesCell, tls_truncated: yesCell }}
           filtered={filtered}
+          {...click}
         />
       )}
       {tap.data && tap.data.rows.length > 0 && (
         <Trace
           title="Guest TCP connections: what became of them (per tap)"
           err={tap.err}
-          rows={tap.data.rows.filter((r) => (vm === '' ? true : vm === NO_VM ? false : r.vm === vm))}
+          rows={tap.data.rows.filter((r) => filter.vm.length === 0 || filter.vm.some((v) => v !== NO_VM && r.vm === v))}
           cols={['vm', 'tap', 'outSyn', 'outAccepted', 'outRefused', 'outTimedOut', 'outBlocked', 'handshakeP50Ns', 'handshakeP99Ns', 'inSyn', 'inAccepted', 'inRefused', 'inIgnored']}
           format={{ handshakeP50Ns: ns, handshakeP99Ns: ns }}
           empty="No tap for this selection."
         />
       )}
+      {open && <FlowPanel event={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
@@ -276,6 +285,8 @@ function Trace({
   cols,
   format = {},
   empty,
+  onRowClick,
+  selectedKey,
   children,
 }: {
   title: string;
@@ -285,6 +296,9 @@ function Trace({
   format?: Record<string, (v: unknown) => string>;
   /** What to say when there are no rows, if that is not "the programs may be detached". */
   empty?: string;
+  /** Makes each row a button that opens that row's event; selectedKey marks the open one. */
+  onRowClick?: (row: Row) => void;
+  selectedKey?: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -305,7 +319,23 @@ function Trace({
             </thead>
             <tbody>
               {rows.map((row, i) => (
-                <tr key={i}>
+                <tr
+                  key={i}
+                  className={onRowClick && selectedKey === eventKey(row) ? 'is-selected' : undefined}
+                  {...(onRowClick
+                    ? {
+                        tabIndex: 0,
+                        'aria-current': selectedKey === eventKey(row) ? 'true' : undefined,
+                        onClick: () => onRowClick(row),
+                        onKeyDown: (k: React.KeyboardEvent) => {
+                          if (k.key === 'Enter' || k.key === ' ') {
+                            k.preventDefault();
+                            onRowClick(row);
+                          }
+                        },
+                      }
+                    : {})}
+                >
                   {cols.map((c) => (
                     <td key={c}>{format[c] ? format[c](row[c]) : String(row[c] ?? '—')}</td>
                   ))}

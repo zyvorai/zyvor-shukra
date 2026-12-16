@@ -562,3 +562,23 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .matrix td b { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
 .matrix td span { font-size: 11px; color: var(--text-secondary); }
 @media (max-width: 900px) { .pressure { grid-template-columns: 1fr; } }
+
+/* ---- Feature: connection flow filters (verdict chips, filter bar, event side panel) ---- */
+.flow-filter { margin-bottom: 16px; display: grid; gap: 8px; }
+.flow-filter .toolbar { margin-bottom: 0; }
+.flow-count { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); }
+.flow-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.flow-chips-title { font-size: var(--fs-sm); color: var(--text-secondary); min-width: 72px; }
+.flow-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--radius-pill); font-size: var(--fs-sm); border: 1px solid var(--border); color: var(--text-secondary); background: var(--bg-elevated-2); cursor: pointer; }
+.flow-chip.is-on { color: var(--text-primary, inherit); border-color: var(--info); background: color-mix(in srgb, var(--info) 18%, transparent); font-weight: 600; }
+.flow-chip.is-dropped { border-color: color-mix(in srgb, var(--fail) 45%, transparent); }
+.flow-chip.is-audit { border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.flow-chip-count { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.investigation-table tr[tabindex] { cursor: pointer; }
+.investigation-table tr.is-selected { background: color-mix(in srgb, var(--info) 14%, transparent); }
+.flow-panel { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); z-index: 40; overflow: auto; padding: 16px; background: var(--bg-elevated-2); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.25); }
+.flow-panel header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.flow-panel h3 { margin: 0; }
+.flow-panel dl { margin: 0; display: grid; gap: 8px; }
+.flow-panel dt { font-size: var(--fs-sm); color: var(--text-secondary); }
+.flow-panel dd { margin: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; }

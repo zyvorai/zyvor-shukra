@@ -4,6 +4,12 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console: connection filters
+
+- **A filter bar on the Connections page.** Chips for verdict (allowed, dropped, and would be blocked when a VM is in audit), direction (from the guest, to the guest), protocol and VM, next to the search box. A chip appears only when at least one event has that value, with a count. Values in one group are alternatives, and the groups and the search all have to hold. The page says how many events match and has a Clear filters button.
+- **The filter is in the URL.** Copy the address to share a filtered view; it survives a reload.
+- **Click a row for every field of that event.** A side panel lists each field the daemon sent for it. Escape closes it.
+
 ### Console: pressure and who-hurt-whom
 
 - **A pressure strip on every VM.** Three readings from numbers the daemon already measures: CPU wait (the share of the time its vCPUs wanted a host CPU and waited), I/O queue (the worst p99 time a block request waited) and memory (host reclaim stalls of the VMM process, or an OOM kill). Each has the measured value, a bar and a word (calm, some pressure, severe pressure), so colour is never the only signal. The strip is on each card of the Virtual machines page and on the VM page. A VM the daemon has not measured says "not measured" and shows no number. The cut-offs are rules of thumb (CPU wait 1% and 5%, I/O and memory 1 ms and 10 ms) and are written on the VM page.
