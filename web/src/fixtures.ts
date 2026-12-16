@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { compareIncident } from './fixtures_compare';
+import { timelineFixture } from './fixtures_timeline'; // incident timeline
 
 export const fixtureMode = import.meta.env.VITE_FIXTURE === '1';
 
@@ -78,6 +79,7 @@ export const fixture = {
 
 export function fixtureResponse(path: string, init?: RequestInit): unknown {
   const url = new URL(path, 'http://shukra.local');
+  if (url.searchParams.has('timeline')) return timelineFixture(url); // incident timeline
   const vm = url.searchParams.get('vm');
   if (url.pathname === '/api/v1/status') return fixture.status;
   if (url.pathname === '/api/v1/doctor') {

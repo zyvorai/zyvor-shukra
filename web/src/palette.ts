@@ -69,6 +69,7 @@ export const GO_KEYS: Record<string, string> = {
   u: 'baselines',
   x: 'compare', // Compare two moments (x: a cross-section of two times; c and o are taken)
   w: 'map', // dependency map: m is taken by memory
+  t: 'timeline', // incident timeline
 };
 
 /** True when the key event came from somewhere the operator is typing, so a shortcut must stay out of the way. */

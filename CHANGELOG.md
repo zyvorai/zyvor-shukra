@@ -25,6 +25,11 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 - **New and dropped edges are marked in words.** NEW means the destination is not in that VM's learned baseline (only when the daemon has a baseline with something learned for it; otherwise nothing is called new). DROP means isolation dropped a connect attempt. Packets dropped on a VM's tap are a per-VM total, so they are shown on the VM and not on an edge.
 - **The VMM is never shown as the guest.** Solid lines are the guest's own connections, seen on its tap with `guest_attributed` true. Dashed lines are the QEMU process's own connects, labelled as the VMM's, and they are never compared with the baseline.
 - **A table of every edge** sits under the graph, for screen readers and for copying.
+### Console: incident timeline
+
+- **A new Incident timeline page** (Investigate group, `g t`). One lane per VM on a shared time axis, with a window picker (last 15 min, 1 h, 6 h, 24 h); choosing a smaller window is the zoom. A VM with nothing in the window keeps its lane and says so.
+- **Every mark has a shape and a word**, so colour is never the only signal: detections (with their severity), OOM kills, reclaim stalls, isolations, releases, response actions, egress policy changes, baseline forgets and TCP retransmits. Marks that would overlap fold into one with a count. Choosing a mark shows the evidence behind it, with links to the VM page and the Flight recorder.
+- **Built only from what the daemon returns:** the event log, detections, isolations, actions, the recorder, egress policy and the memory trace. Records with no usable time are counted and left out. The page says what it cannot show: policy keeps only the latest change per VM, packet drops have no time, and an OOM kill that is only a counter in the memory trace is named but not drawn.
 
 ### Console: pressure and who-hurt-whom
 
