@@ -22,6 +22,7 @@
     paint(next);
   });
 
+  // Scroll-spy: the nav link for the section in view is marked; sections with no link clear the mark.
   var links = [].slice.call(document.querySelectorAll("#sections a"));
   if ("IntersectionObserver" in window && links.length) {
     var byId = {};
@@ -33,8 +34,18 @@
         var a = byId[e.target.id]; if (a) a.setAttribute("aria-current", "true");
       });
     }, { rootMargin: "-40% 0px -55% 0px" });
-    Object.keys(byId).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+    [].forEach.call(document.querySelectorAll("main section[id]"), function (sec) { io.observe(sec); });
   }
+
+  // Content rises as it scrolls into view; with no IntersectionObserver or reduced motion it is simply shown.
+  var rise = [].slice.call(document.querySelectorAll(".reveal"));
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if ("IntersectionObserver" in window && !calm) {
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    rise.forEach(function (el) { seen.observe(el); });
+  } else rise.forEach(function (el) { el.classList.add("in"); });
 
   var toast = document.getElementById("toast"), timer;
   function say(msg) { toast.textContent = msg; toast.hidden = false; clearTimeout(timer); timer = setTimeout(function () { toast.hidden = true; }, 2200); }

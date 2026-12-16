@@ -26,46 +26,80 @@
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="bar">
-  <a class="brand" href="./" aria-label="Shukra home">
-    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d0d0c"/><path d="M3.5 16C8 9.5 13 7.5 16 7.5s8 2 12.5 8.5C24 22.5 19 24.5 16 24.5S8 22.5 3.5 16z" fill="none" stroke="#ff7a3d" stroke-width="2"/><circle cx="16" cy="16" r="4.2" fill="#ff7a3d"/></svg><span>SHUKRA</span></a>
-  <nav aria-label="Sections" id="sections"><a href="#features">What it does</a><a href="#programs">Programs</a><a href="#limits">Limits</a><a href="#how">How it fits</a><a href="#quickstart">Quickstart</a><a href="#license">License</a><a href="#support">Support</a></nav>
+  <a class="brand" href="./" aria-label="Shukra home"><img class="logo" src="favicon.svg" width="26" height="26" alt="" />Shukra</a>
+  <nav aria-label="Sections" id="sections"><a href="#explain">Explain</a><a href="#contention">Contention</a><a href="#timeline">Timeline</a><a href="#map">Map</a><a href="#limits">Limits</a><a href="#quickstart">Quickstart</a></nav>
   <div class="bar-actions">
     <button id="theme" class="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     <a class="btn small" href="https://github.com/zyvorai/zyvor-shukra">GitHub</a>
-    <a class="btn small primary" href="#quickstart">Quickstart</a>
+    <a class="btn small primary" href="#quickstart">Get started</a>
   </div>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-h">
-    <div>
-      <p class="kicker">Zyvor · KVM runtime intelligence</p>
-      <h1 id="hero-h">Every VM, from outside. <em>No agent in the guest.</em></h1>
-      <p class="lede">Shukra sits on the hypervisor and watches every QEMU/KVM workload with eBPF. The daemon joins kernel traces to the QEMU process and gives an operator a console and a CLI that say <strong>what they know, how they know it, and what they cannot see.</strong> Observe. Protect. Explain.</p>
-      <p class="cta"><a class="btn primary" href="#quickstart">Quickstart</a><a class="btn" href="https://github.com/zyvorai/zyvor-shukra/blob/main/docs/tutorials/README.md">Tutorials</a><a class="link" href="https://github.com/zyvorai/zyvor-shukra">Source on GitHub</a></p>
-      <ul class="chips" aria-label="Facts"><li class="ok">Zyvor Production Licence v2.0</li><li>Go 1.27+</li><li>Linux 6.6+ for the tap</li><li>x86_64 and arm64</li></ul>
-    </div>
-    <div class="term" role="group" aria-label="Quickstart commands">
-      <div class="term-head"><i></i><i></i><i></i><span>shukractl</span></div>
-<pre><code><span class="p">$</span> make build &amp;&amp; make web
-<span class="p">$</span> ./bin/shukrad -listen 127.0.0.1:30970 -web web/dist
-<span class="p">$</span> ./bin/shukractl status
-<span class="c"># why is this VM slow right now?</span>
-<span class="p">$</span> shukractl explain &lt;vm&gt;
-<span class="c"># and why was it slow at 03:12?</span>
-<span class="p">$</span> shukractl explain &lt;vm&gt; --at -3h<span class="cur"></span></code></pre>
-    </div>
+    <p class="kicker reveal">Zyvor · KVM runtime intelligence</p>
+    <h1 id="hero-h" class="reveal">Every VM, from outside.<br /><em>No agent in the guest.</em></h1>
+    <p class="lede reveal">eBPF-powered runtime intelligence and security for KVM. Shukra watches every QEMU/KVM workload from the hypervisor, and says <strong>what it knows, how it knows it, and what it cannot see</strong>.</p>
+    <p class="cta reveal"><a class="btn primary big" href="#quickstart">Get started</a><a class="link" href="#how">See how it works</a></p>
+    <p class="facts reveal">Zyvor Production Licence v2.0 · Go 1.27+ · Linux 6.6+ for the tap · x86_64 and arm64</p>
+    <figure class="shot hero-shot reveal"><img class="dark-only" src="img/overview-dark.jpg" width="1440" height="900" loading="lazy" alt="The Shukra console overview: an orbit graphic, program health and the three virtual machines." /><img class="light-only" src="img/overview-light.jpg" width="1440" height="900" loading="lazy" alt="The Shukra console overview: an orbit graphic, program health and the three virtual machines." /><figcaption>Sample data in fixture mode. Illustrative, not a live host.</figcaption></figure>
   </section>
 
-  <section class="band" aria-label="At a glance">
-    <div><b>8 eBPF programs</b><span>kvm, sched, block, net, mem, tap, drops, vmm.</span></div>
-    <div><b>35 attach points</b><span>Hot paths stay in maps; rings only carry discrete events.</span></div>
-    <div><b>0 agents in the guest</b><span>It never runs inside a guest and never reads what a guest says to the world.</span></div>
-    <div><b>Never invents a counter</b><span>A program that cannot measure reports detached, with the reason.</span></div>
+  <section class="numbers" aria-label="At a glance">
+    <div class="reveal"><b>8</b><span>eBPF programs</span><small>kvm, sched, block, net, mem, tap, drops, vmm.</small></div>
+    <div class="reveal"><b>35</b><span>attach points</span><small>Hot paths stay in maps; rings only carry discrete events.</small></div>
+    <div class="reveal"><b>0</b><span>agents in the guest</span><small>It never runs inside a guest and never reads what a guest says to the world.</small></div>
+  </section>
+  <p class="honest reveal">A program that cannot measure reports <code>detached</code>, with the reason. Shukra never invents a counter.</p>
+
+  <section id="explain" class="chapter " aria-labelledby="explain-h">
+    <div class="chapter-text reveal">
+      <p class="kicker">Explain</p>
+      <h2 id="explain-h">Why is it slow?<br />Ranked causes, with evidence.</h2>
+      <p><code>shukractl explain</code> ranks host-side causes over the last minute, with evidence, and lists what Shukra cannot see. <code>no_host_cause</code> says the cause may be inside the guest.</p><p>It was slow at 03:12 and nobody was looking? <code>explain --at</code> gives a verdict for that moment from snapshots stored every 5 minutes, says how coarse it is, and <code>shukractl incident</code> writes a bundle for the ticket.</p>
+      <p class="more"><a href="https://github.com/zyvorai/zyvor-shukra/blob/main/docs/tutorials/09-after-the-fact.md">After the fact</a></p>
+    </div>
+    <figure class="shot reveal"><img class="dark-only" src="img/explain-dark.jpg" width="1440" height="900" loading="lazy" alt="The Explain page: ranked host-side causes for a slow virtual machine, each with its evidence." /><img class="light-only" src="img/explain-light.jpg" width="1440" height="900" loading="lazy" alt="The Explain page: ranked host-side causes for a slow virtual machine, each with its evidence." /><figcaption>Sample data in fixture mode. Illustrative, not a live host.</figcaption></figure>
+  </section>
+  <section id="contention" class="chapter alt" aria-labelledby="contention-h">
+    <div class="chapter-text reveal">
+      <p class="kicker">Contention</p>
+      <h2 id="contention-h">Who took whose CPU.</h2>
+      <p>vCPU preemption, per victim: which VM took the CPU, how much of what was lost it accounts for, and what the host was doing meanwhile. Each row adds up to the time that VM waited for a host CPU. It is the host's view, not the guest's steal counter.</p><p>Every VM also gets a pressure strip: CPU wait, I/O queue and memory stalls, each with the measured number and a word, never colour alone.</p>
+      <p class="more"><a href="https://github.com/zyvorai/zyvor-shukra/blob/main/docs/signals.md#vcpu-preemption">What each program measures</a></p>
+    </div>
+    <figure class="shot reveal"><img class="dark-only" src="img/contention-dark.jpg" width="1440" height="900" loading="lazy" alt="The Contention page: a grid of which virtual machine took how much of whose CPU." /><img class="light-only" src="img/contention-light.jpg" width="1440" height="900" loading="lazy" alt="The Contention page: a grid of which virtual machine took how much of whose CPU." /><figcaption>Sample data in fixture mode. Illustrative, not a live host.</figcaption></figure>
+  </section>
+  <section id="timeline" class="chapter " aria-labelledby="timeline-h">
+    <div class="chapter-text reveal">
+      <p class="kicker">Timeline</p>
+      <h2 id="timeline-h">What happened, and when.</h2>
+      <p>One lane per VM on a shared time axis: detections, OOM kills, reclaim stalls, isolations, policy changes, baseline resets and TCP retransmits. Every mark has a shape and a word, and opens to the evidence behind it.</p><p>It shows only what the daemon recorded. Packet drops are counters with no time, so they are not drawn, and the page says so.</p>
+      <p class="more"><a href="https://github.com/zyvorai/zyvor-shukra/blob/main/docs/console.md">The console</a></p>
+    </div>
+    <figure class="shot reveal"><img class="dark-only" src="img/timeline-dark.jpg" width="1440" height="900" loading="lazy" alt="The incident timeline: one lane per virtual machine with marks for detections, OOM kills and retransmits." /><img class="light-only" src="img/timeline-light.jpg" width="1440" height="900" loading="lazy" alt="The incident timeline: one lane per virtual machine with marks for detections, OOM kills and retransmits." /><figcaption>Sample data in fixture mode. Illustrative, not a live host.</figcaption></figure>
+  </section>
+  <section id="map" class="chapter alt" aria-labelledby="map-h">
+    <div class="chapter-text reveal">
+      <p class="kicker">Map</p>
+      <h2 id="map-h">Who connects to what.</h2>
+      <p>Each VM, the networks and sites it reaches, and how often. A connection that is new to the VM's learned baseline, or that isolation dropped, is marked in words as well as colour.</p><p>Solid lines are the guest's own connections, seen on its tap. Dashed lines are the QEMU process's own connects: they are the VMM's, not the guest's.</p>
+      <p class="more"><a href="https://github.com/zyvorai/zyvor-shukra/blob/main/docs/attribution.md">Attribution</a></p>
+    </div>
+    <figure class="shot reveal"><img class="dark-only" src="img/map-dark.jpg" width="1440" height="900" loading="lazy" alt="The dependency map: virtual machines on the left, the networks they reach on the right, with new and dropped connections marked." /><img class="light-only" src="img/map-light.jpg" width="1440" height="900" loading="lazy" alt="The dependency map: virtual machines on the left, the networks they reach on the right, with new and dropped connections marked." /><figcaption>Sample data in fixture mode. Illustrative, not a live host.</figcaption></figure>
+  </section>
+
+  <section class="also" aria-labelledby="also-h">
+    <h2 id="also-h" class="reveal">And the rest of the console.</h2>
+    <div class="grid reveal">
+      <article class="card"><h3>Compare two moments</h3><p>Pick a VM and two times and see which numbers moved most, from stored snapshots, each with a plain sentence. A moment with no stored data says so.</p></article>
+      <article class="card"><h3>Isolation preview</h3><p>Before you confirm, see which recent destinations would be cut and which would keep working. It reads recent events, not a live capture, and changes nothing.</p></article>
+      <article class="card"><h3>Connection filters</h3><p>Verdict, direction, protocol and VM chips on the Connections page, kept in the URL so a filtered view can be shared.</p></article>
+    </div>
   </section>
 
   <section id="features" aria-labelledby="features-h">
-    <h2 id="features-h">What it answers</h2>
+    <h2 id="features-h" class="reveal">Everything it answers.</h2>
     <p class="sub">Each card is a question an operator asks and the command that answers it, from the README.</p>
     <div class="grid">
       <article class="card"><h3>Why is this VM slow?</h3><p><code>shukractl explain</code> ranks host-side causes over the last minute, with evidence, and lists what Shukra cannot see. <code>no_host_cause</code> says the cause may be inside the guest.</p></article>

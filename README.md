@@ -1,28 +1,102 @@
 <div align="center">
 
+<img src="web/public/shukra-mark.svg" width="72" height="72" alt="">
+
 # Shukra
 
+### Every VM, from outside.
+
+**No agent in the guest.**
+
+eBPF-powered runtime intelligence and security for KVM. Shukra watches every QEMU/KVM workload from the hypervisor, and says what it knows, how it knows it, and what it cannot see.
+
+[**Get started**](#quickstart) &nbsp;·&nbsp; [Tutorials](docs/tutorials/README.md) &nbsp;·&nbsp; [API](docs/api.md) &nbsp;·&nbsp; [All docs](docs/index.md) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Brochure (PDF)](docs/sales/brochure/Zyvor-Shukra-Product-Brochure.pdf)
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/img/overview-light.jpg">
+  <img src="site/img/overview-dark.jpg" alt="The Shukra console overview: an orbit graphic, program health and the three virtual machines.">
+</picture>
+
+<sub>The console, with sample data (fixture mode). Illustrative, not a live host.</sub>
+
+<br>
+
+<table>
+<tr>
+<td align="center" width="33%"><h2>8</h2>eBPF programs</td>
+<td align="center" width="33%"><h2>35</h2>kernel attach points</td>
+<td align="center" width="33%"><h2>0</h2>agents in the guest</td>
+</tr>
+</table>
+
 [![CI](https://img.shields.io/github/actions/workflow/status/zyvorai/zyvor-shukra/ci.yml?branch=main&style=flat-square&labelColor=1d1d1f&label=CI)](https://github.com/zyvorai/zyvor-shukra/actions/workflows/ci.yml)
-[![License: Zyvor Production Licence v2.0](https://img.shields.io/badge/License-Zyvor_Production_Licence_v2.0-1d1d1f.svg)](LICENSE)
+[![License: Zyvor Production Licence v2.0](https://img.shields.io/badge/License-Zyvor_Production_Licence_v2.0-1d1d1f.svg?style=flat-square)](LICENSE)
 [![Go 1.27+](https://img.shields.io/badge/go-1.27%2B-0071e3?style=flat-square&labelColor=1d1d1f)](#requirements)
-[![Linux 6.6+ for guest traffic and isolation](https://img.shields.io/badge/linux-6.6%2B%20for%20the%20tap-0071e3?style=flat-square&labelColor=1d1d1f)](#requirements)
+[![Linux 6.6+ for the tap](https://img.shields.io/badge/linux-6.6%2B%20for%20the%20tap-0071e3?style=flat-square&labelColor=1d1d1f)](#requirements)
 [![x86_64 and arm64](https://img.shields.io/badge/arch-x86__64%20%C2%B7%20arm64-0071e3?style=flat-square&labelColor=1d1d1f)](#requirements)
 
-[![Book a demo](https://img.shields.io/badge/Book_a_demo-0071e3?style=for-the-badge)](https://zyvor.dev/schedule?utm_source=github&utm_medium=shukra&utm_campaign=readme_hero)
-[![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=shukra&utm_campaign=readme_hero)
-[![Quickstart](https://img.shields.io/badge/Quickstart_on_one_hypervisor-ff9f0a?style=for-the-badge)](#quickstart)
-
-![Shukra - Every VM, from outside. No agent in the guest.](docs/social/shukra-hero-dark.jpg)
-
-### Every VM, from outside. No agent in the guest.
-
-**eBPF-powered runtime intelligence and security for KVM.** Shukra sits on the hypervisor and watches every QEMU/KVM workload from outside the guest. There is no agent to install in the VM. **Observe. Protect. Explain.**
-
-**8** eBPF programs · **35** kernel attach points · **0** agents in the guest · **17** console pages · **38** HTTP routes · **21** `shukractl` commands
-
-[**Tutorials**](docs/tutorials/README.md) · [**API**](docs/api.md) · [**All docs**](docs/index.md) · [**Product brochure (PDF)**](docs/sales/brochure/Zyvor-Shukra-Product-Brochure.pdf) · [**Changelog**](CHANGELOG.md)
-
 </div>
+
+---
+
+## Observe. Protect. Explain.
+
+<table>
+<tr>
+<td valign="top" width="33%">
+
+**Explain**
+
+Why is this VM slow? Ranked host-side causes over the last minute, each with its evidence and a list of what Shukra cannot see. And why *was* it slow at 03:12? Ask for a past time.
+
+</td>
+<td valign="top" width="33%">
+
+**Observe**
+
+Who took whose CPU, what a guest connects to on its own tap, where packets died, and what a QEMU process opened. All from the hypervisor.
+
+</td>
+<td valign="top" width="33%">
+
+**Protect**
+
+Learn what a VM may connect to, audit it, then enforce. Isolate a VM on approval. Nothing acts unless you turn it on.
+
+</td>
+</tr>
+</table>
+
+---
+
+## See it
+
+<table>
+<tr>
+<td width="50%"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/img/explain-light.jpg">
+  <img src="site/img/explain-dark.jpg" alt="The Explain page: ranked host-side causes for a slow virtual machine, each with its evidence.">
+</picture><br><sub><b>Explain.</b> Ranked causes, with evidence.</sub></td>
+<td width="50%"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/img/contention-light.jpg">
+  <img src="site/img/contention-dark.jpg" alt="The Contention page: a grid of which virtual machine took how much of whose CPU.">
+</picture><br><sub><b>Contention.</b> Who took whose CPU.</sub></td>
+</tr>
+<tr>
+<td width="50%"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/img/timeline-light.jpg">
+  <img src="site/img/timeline-dark.jpg" alt="The incident timeline: one lane per virtual machine with marks for detections, OOM kills and retransmits.">
+</picture><br><sub><b>Timeline.</b> What happened, and when.</sub></td>
+<td width="50%"><picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/img/map-light.jpg">
+  <img src="site/img/map-dark.jpg" alt="The dependency map: virtual machines on the left, the networks they reach on the right, with new and dropped connections marked.">
+</picture><br><sub><b>Map.</b> Who connects to what. Dashed lines are the QEMU process's own connects, never the guest's.</sub></td>
+</tr>
+</table>
+
+<sub>Every screenshot is the console in fixture mode (`web/src/fixtures.ts`), not a live host. The [brochure](docs/sales/brochure/Zyvor-Shukra-Product-Brochure.pdf) walks a slow VM, a noisy neighbour, a past incident and lost traffic from start to finish. Prefer the web? [The Shukra site](https://zyvorai.github.io/zyvor-shukra/).</sub>
 
 ---
 
@@ -30,6 +104,7 @@
 
 | | |
 |---|---|
+| **A new console** (Unreleased) | Dark by default, with light and system themes, a command palette (⌘K) and keyboard shortcuts. A page per VM with a pressure strip (CPU wait, I/O queue, memory), a who-hurt-whom CPU grid, an incident timeline, a dependency map, a Compare page for two moments, a read-only isolation preview, and filters on the Connections page. |
 | **Host network control-plane events** (Unreleased) | Link, address, route and neighbor changes from Netlink become events; a change that can cut a VM off (tap deleted or down, default route removed) is a detection with nothing to configure. |
 | **Egress policy** (0.1.0) | `shukractl policy` learns which networks a VM connects to, audits the list first, and enforces only with a management allow list and a confirm timer or `--permanent`. |
 | **VMM tripwires** (0.1.0) | The `vmm` program flags a QEMU process, or anything it started, opening sensitive files or making calls a VMM never makes. |
@@ -52,62 +127,18 @@ Full history: [CHANGELOG.md](CHANGELOG.md).
 | A compromised VMM is your worst case | VMM tripwires on every QEMU process with nothing to configure, and `shukractl isolate` on approval |
 | Installing agents in customer VMs is not an option | No agent in the guest: everything is traced on the hypervisor and joined to the QEMU process |
 
-![Capabilities at a glance: Explain, Observe, Traffic, Protect](docs/ux/readme-capabilities.jpg)
-
 ---
-
-## See it live
-
-<table>
-  <tr>
-    <td width="33%"><img src="docs/sales/brochure/shots/readme-overview.png" alt="The overview page"><br><sub>Overview: what is attached, which VMs, what fired</sub></td>
-    <td width="33%"><img src="docs/sales/brochure/shots/readme-explain.png" alt="The Explain page"><br><sub>Explain: ranked host-side causes with evidence</sub></td>
-    <td width="33%"><img src="docs/sales/brochure/shots/readme-contention.png" alt="The Contention page"><br><sub>Contention: who took whose CPU</sub></td>
-  </tr>
-</table>
-
-<sub>The screenshots are the console in fixture mode (`web/src/fixtures.ts`), not a live host. The [brochure](docs/sales/brochure/Zyvor-Shukra-Product-Brochure.pdf) walks a slow VM, a noisy neighbour, a past incident and lost traffic from start to finish.</sub>
 
 ## What Shukra does
 
 The daemon attaches kernel traces, joins them to the QEMU process, and gives an operator a console and a CLI that say what they know, how they know it, and what they cannot see.
 
-<table>
-<tr>
-<td valign="top" width="33%">
-<b>Explain</b><br>
-Ranks the host-side causes of a slow VM over the last minute, each with its evidence and a list of what Shukra cannot see. It also answers for a past time, and writes an incident bundle for a ticket.<br>
-<a href="docs/features.md">Features</a> · <a href="docs/tutorials/09-after-the-fact.md">After the fact</a>
-</td>
-<td valign="top" width="33%">
-<b>Noisy neighbours and right-sizing</b><br>
-Says who took whose CPU across VMs, and advises whether each VM is the right size. Advice is for a person; it never resizes anything.<br>
-<a href="docs/signals.md#vcpu-preemption">Contention</a> · <a href="docs/signals.md#right-sizing">Right-sizing</a>
-</td>
-<td valign="top" width="33%">
-<b>Guest traffic</b><br>
-Sees what a guest sends on its own tap: connects, DNS query names and the server name in each TLS ClientHello, and what became of every TCP handshake.<br>
-<a href="docs/tap.md">Guest traffic and isolation</a>
-</td>
-</tr>
-<tr>
-<td valign="top" width="33%">
-<b>Where packets die</b><br>
-Counts what the kernel dropped on each VM tap, by the kernel's own reason, and records host link, address, route and neighbor changes.<br>
-<a href="docs/drops.md">Drops</a> · <a href="docs/netlink.md">Netlink</a>
-</td>
-<td valign="top" width="33%">
-<b>VMM tripwires</b><br>
-Watches every QEMU process, and what it started, for files it should never open and calls it should never make. Nothing to configure.<br>
-<a href="docs/vmm-tripwires.md">VMM tripwires</a>
-</td>
-<td valign="top" width="33%">
-<b>Guarded response</b><br>
-Learns what a VM may connect to and audits it before it enforces, isolates a VM on approval, and audits Shukra itself with <code>shukractl doctor</code>.<br>
-<a href="docs/egress-policy.md">Egress policy</a> · <a href="docs/responses.md">Responses</a> · <a href="docs/doctor.md">Doctor</a>
-</td>
-</tr>
-</table>
+- **Explain.** Ranks the host-side causes of a slow VM, answers for a past time, and writes an incident bundle for a ticket. [Features](docs/features.md) · [After the fact](docs/tutorials/09-after-the-fact.md)
+- **Noisy neighbours and right-sizing.** Says who took whose CPU across VMs, and advises whether each VM is the right size. Advice is for a person; it never resizes anything. [Contention](docs/signals.md#vcpu-preemption) · [Right-sizing](docs/signals.md#right-sizing)
+- **Guest traffic.** Sees what a guest sends on its own tap: connects, DNS query names, the server name in each TLS ClientHello, and what became of every TCP handshake. [Guest traffic and isolation](docs/tap.md)
+- **Where packets die.** Counts what the kernel dropped on each VM tap, by the kernel's own reason, and records host link, address, route and neighbor changes. [Drops](docs/drops.md) · [Netlink](docs/netlink.md)
+- **VMM tripwires.** Watches every QEMU process, and what it started, for files it should never open and calls it should never make. Nothing to configure. [VMM tripwires](docs/vmm-tripwires.md)
+- **Guarded response.** Learns what a VM may connect to and audits it before it enforces, isolates a VM on approval, and audits Shukra itself with `shukractl doctor`. [Egress policy](docs/egress-policy.md) · [Responses](docs/responses.md) · [Doctor](docs/doctor.md)
 
 ---
 

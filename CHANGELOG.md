@@ -7,6 +7,9 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 ### Console: a new sign-in screen
 
 - **A single centred sign-in, apple.com style.** One headline, a soft glow behind the mark, and a rounded API token field with a round arrow button inside it. The label floats up when you type. A rejected token is shown under the field and announced to screen readers, and the arrow stays off until there is something to send. Builds that show sample data say so here, and the screen says plainly that the token stays in the tab's memory and is never stored. Light and dark follow your theme, and the glow stops moving if you prefer reduced motion.
+### Docs: a new README and landing page
+
+- **The README and the GitHub Pages site are rewritten** in the same large-type, apple.com style as the console: one headline, three numbers, and a section per console page with fresh screenshots (light and dark). The site is dark by default, like the console, with a light toggle, and its content rises as you scroll unless you prefer reduced motion. The facts, requirements, limits, licence, price and support text are unchanged.
 
 ### Console: connection filters
 
