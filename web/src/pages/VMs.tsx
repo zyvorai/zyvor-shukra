@@ -1,7 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
+import { PressureStrip } from '../components/Pressure';
 import { LIVE_MS, useAPI } from '../useAPI';
+import { usePressure } from '../usePressure';
 
 type VM = {
   name: string;
@@ -25,6 +27,7 @@ function roleLine(info?: { role: string }[]) {
 export default function VMs({ open }: { open?: (name: string) => void }) {
   const { data, err } = useAPI<{ vms: VM[] }>('/api/v1/vms', { refreshMs: LIVE_MS });
   const vms = data?.vms || [];
+  const pressure = usePressure();
   if (err) return <p className="warning">{err}</p>;
   if (data && vms.length === 0) return <p className="empty-state">No qemu-system or FluxVM VMM process in the proc scan.</p>;
   return (
@@ -38,6 +41,7 @@ export default function VMs({ open }: { open?: (name: string) => void }) {
           </p>
           <p>{roleLine(vm.threadInfo)}</p>
           <p className="uuid">{vm.uuid}</p>
+          {pressure.ready && <PressureStrip gauges={pressure.gaugesFor(vm.name)} compact />}
           {open && (
             <button type="button" className="primary" onClick={() => open(vm.name)}>
               Open {vm.name}
