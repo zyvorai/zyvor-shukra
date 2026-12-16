@@ -13,6 +13,11 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 - **A read-only preview on the Isolate page.** Before you confirm, it lists the destinations the chosen VM talked to recently, split into "Would be cut" (not in the management allow list) and "Would keep working" (covered by it), grouped by address with event counts, ports and DNS or TLS names. It also says what isolation does to packets (every IPv4 and IPv6 packet is judged by the address on its other end; ARP and IPv6 neighbour discovery always pass; other protocols are dropped), shows the VM's tap and what happens when the daemon stops. It reads `/api/v1/security`, `/api/v1/events?vm=` and `/api/v1/vms` only, sends nothing, and leaves the confirm step and the disabled controls as they were.
 - The preview is built from recent events, not a live packet capture, so a destination not seen recently is not listed. Events from host processes and the VMM's own connects are left out because isolation does not judge them. Matching is exact for IPv4, IPv6 and IPv4-mapped IPv6; a malformed address or prefix is treated as not covered.
+### Console: compare two moments
+
+- **A Compare page.** Pick a VM and two moments, A (default: an hour ago) and B (default: now), and see the numbers that moved most, ranked, each with its A value, B value, the change and a plain sentence. Reach it from Investigate, the search box, or `g` then `x`.
+- **Only what the daemon stored.** Both moments come from `/api/v1/incident?at=`, which builds a verdict from stored snapshots (every 5 minutes, kept only when the daemon runs with a data directory, up to a 6 hour look-back). A moment with no stored data says so and nothing is compared. A number the verdict does not name at one moment shows as "new" or "gone", never as zero, because the daemon names it only above its own reporting level.
+- **What is compared.** Preemption time, count and share, block p99 and requests, run-queue and KVM exit p99, retransmits and tap drops (read from the verdict's evidence lines), recorder events by kind, and detections. Changes rank by size relative to A; very small values are ignored, and the sentences are in `web/src/compare.ts` with tests.
 
 ### Console: pressure and who-hurt-whom
 

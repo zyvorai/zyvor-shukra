@@ -18,6 +18,7 @@ import Live from './pages/Live';
 import Baselines from './pages/Baselines';
 import Recorder from './pages/Recorder';
 import Explain from './pages/Explain';
+import Compare from './pages/Compare'; // Compare two moments
 import { Block, Connections, Drops, KVM, Memory, Programs, Sched } from './pages/Traces';
 import { Detections, Isolate } from './pages/Security';
 import { token, setToken } from './api';
@@ -25,7 +26,7 @@ import { GO_KEYS, isTypingTarget, type PaletteItem } from './palette';
 import { buildHash, parseRoute } from './route';
 import { applyThemePref, nextThemePref, readStoredThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme';
 
-const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm', 'health', 'live', 'baselines'];
+const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm', 'health', 'live', 'baselines', 'compare'];
 
 function readRoute(): { page: Page; vm: string } {
   const r = parseRoute(window.location.hash, pages);
@@ -36,6 +37,7 @@ const heroes: Partial<Record<Page, { eyebrow: string; title: string; lede: strin
   vms: { eyebrow: 'Investigate', title: 'Know the virtual machine.', lede: 'Name, UUID and the traced interface come from the host: the QEMU command line, or FluxVM\'s store.', tint: 'green' },
   recorder: { eyebrow: 'Investigate', title: 'Replay the last minute.', lede: 'A bounded ring per VM. Spikes, not every KVM exit.', tint: 'purple' },
   explain: { eyebrow: 'Investigate', title: 'Why is this VM slow?', lede: 'Only the evidence this build collected. Missing signals stay listed.', tint: 'amber' },
+  compare: { eyebrow: 'Investigate', title: 'What changed?', lede: 'Pick a VM and two moments. The numbers that moved most come first, each with a plain sentence. Only what the daemon stored for each moment is used.', tint: 'amber' }, // Compare two moments
   kvm: { eyebrow: 'Diagnostics', title: 'KVM exits, counted.', lede: 'Exit counts, how long the host spends handling them, and which reasons cost the most. Not one event per exit.', tint: 'green' },
   sched: { eyebrow: 'Diagnostics', title: 'Scheduler delay.', lede: 'On-CPU time and run-queue delay for QEMU threads, which thread is slow, and how long the vCPUs were taken off a host CPU and by whom.', tint: 'amber' },
   contention: { eyebrow: 'Diagnostics', title: 'Who took whose CPU.', lede: 'Which VM preempted which, how much of a VM\'s preemption it accounts for, and what that VM was doing meanwhile. The host\'s view, not the guest\'s steal counter.', tint: 'red' },
@@ -196,6 +198,7 @@ export default function App() {
     health: <Health />,
     live: <Live />,
     baselines: <Baselines />,
+    compare: <Compare />, // Compare two moments
   }[page];
   const hero = heroes[page];
 
