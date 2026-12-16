@@ -1,11 +1,14 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import CommandPalette, { ShortcutHelp } from './components/CommandPalette';
 import Nav, { groups, type Page } from './components/Nav';
 import PageHero, { type HeroTint } from './components/PageHero';
 import Login from './components/Login';
+import ChangePassword from './components/ChangePassword'; // user accounts
+import Users from './pages/Users';
+import { canSee, SESSION_ENDED, type Me } from './users';
 import Actions from './pages/Actions';
 import Policy from './pages/Policy';
 import Advice from './pages/Advice';
@@ -23,12 +26,12 @@ import DepMap from './pages/DepMap';
 import Timeline from './pages/Timeline'; // incident timeline
 import { Block, Connections, Drops, KVM, Memory, Programs, Sched } from './pages/Traces';
 import { Detections, Isolate } from './pages/Security';
-import { token, setToken } from './api';
+import { token, setToken, me, logout } from './api';
 import { GO_KEYS, isTypingTarget, type PaletteItem } from './palette';
 import { buildHash, parseRoute } from './route';
 import { applyThemePref, nextThemePref, readStoredThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme';
 
-const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm', 'health', 'live', 'baselines', 'compare', 'map', 'timeline'];
+const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm', 'health', 'live', 'baselines', 'compare', 'map', 'timeline', 'users'];
 
 function readRoute(): { page: Page; vm: string } {
   const r = parseRoute(window.location.hash, pages);
@@ -57,6 +60,7 @@ const heroes: Partial<Record<Page, { eyebrow: string; title: string; lede: strin
   health: { eyebrow: 'Diagnostics', title: 'Is Shukra itself healthy?', lede: 'The daemon checks its own programs, permissions and settings, and says what to do about each one that is not fine.', tint: 'green' },
   baselines: { eyebrow: 'Security', title: 'What is normal here.', lede: 'Each VM learns the networks it reaches, the sites it looks up and who connects in. After the learning period a first sighting raises an alert.', tint: 'amber' },
   map: { eyebrow: 'Network', title: 'Who connects to what.', lede: 'Each VM, the networks and sites it reaches, and how often. Edges that are new to the VM\'s baseline or had connects dropped are marked. Dashed lines are the QEMU process\'s own, not the guest\'s.', tint: 'purple' },
+  users: { eyebrow: 'Security', title: 'Who can sign in.', lede: 'Accounts for people, each an admin or read-only. Passwords are never shown, and removing an account ends its sessions at once.', tint: 'purple' }, // user accounts
   isolate: { eyebrow: 'Security', title: 'Hold the VM.', lede: "Drops the VM's tap traffic except your management allow list. Nothing happens until you confirm.", tint: 'red' },
 };
 
@@ -72,6 +76,8 @@ export default function App() {
   });
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [who, setWho] = useState<Me | null>(null); // user accounts: who is signed in
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   function setThemePref(t: ThemePref) {
     applyThemePref(t);
@@ -103,9 +109,33 @@ export default function App() {
     return () => mq.removeEventListener('change', onChange);
   }, [themePref]);
 
+  const whoRef = useRef<Me | null>(null);
+  whoRef.current = who;
+  // After sign-in, ask the daemon who this is (user, role, and whether by key or by account).
+  useEffect(() => {
+    if (!loggedIn) return;
+    let stop = false;
+    me().then((m) => !stop && setWho(m)).catch(() => {});
+    return () => {
+      stop = true;
+    };
+  }, [loggedIn]);
+
+  async function signOut() {
+    try {
+      await logout();
+    } catch {
+      /* ending the session at the daemon is best effort */
+    }
+    setToken('');
+    setWho(null);
+    setLoggedIn(false);
+  }
+
   useEffect(() => {
     const onExpired = () => {
-      setAuthError('The daemon rejected the API token.');
+      setAuthError(whoRef.current?.via === 'user' ? SESSION_ENDED : 'The daemon rejected the API token.');
+      setWho(null);
       setLoggedIn(false);
     };
     window.addEventListener('shukra-auth-expired', onExpired);
@@ -154,7 +184,7 @@ export default function App() {
     const out: PaletteItem[] = [];
     for (const g of groups) {
       if (g.page) out.push({ id: `page:${g.page}`, group: 'Pages', label: g.label, hint: 'Overview of the host' });
-      for (const c of g.children || []) out.push({ id: `page:${c.page}`, group: 'Pages', label: c.label, hint: c.blurb, keywords: g.label });
+      for (const c of (g.children || []).filter((c) => canSee(c.page, who))) out.push({ id: `page:${c.page}`, group: 'Pages', label: c.label, hint: c.blurb, keywords: g.label });
     }
     out.push(
       { id: 'act:theme', group: 'Actions', label: 'Switch appearance', hint: 'Cycle dark, light and system', keywords: 'theme dark light mode' },
@@ -162,7 +192,7 @@ export default function App() {
       { id: 'act:logout', group: 'Actions', label: 'Log out', hint: 'Forget the API token', keywords: 'sign out' },
     );
     return out;
-  }, []);
+  }, [who]);
 
   function runPalette(id: string) {
     setPaletteOpen(false);
@@ -170,10 +200,7 @@ export default function App() {
     else if (id.startsWith('vm:')) openVM(id.slice(3));
     else if (id === 'act:theme') setThemePref(nextThemePref(themePref));
     else if (id === 'act:help') setHelpOpen(true);
-    else if (id === 'act:logout') {
-      setToken('');
-      setLoggedIn(false);
-    }
+    else if (id === 'act:logout') void signOut();
   }
 
   if (!loggedIn) {
@@ -205,6 +232,7 @@ export default function App() {
     compare: <Compare />, // Compare two moments
     map: <DepMap />,
     timeline: <Timeline />, // incident timeline
+    users: <Users who={who} />, // user accounts
   }[page];
   const hero = heroes[page];
 
@@ -216,10 +244,9 @@ export default function App() {
         themePref={themePref}
         onThemePref={setThemePref}
         onSearch={() => setPaletteOpen(true)}
-        onLogout={() => {
-          setToken('');
-          setLoggedIn(false);
-        }}
+        who={who}
+        onChangePassword={() => setPasswordOpen(true)}
+        onLogout={() => void signOut()}
       />
       <main>
         <div key={page}>
@@ -228,6 +255,7 @@ export default function App() {
         </div>
       </main>
       {paletteOpen && <CommandPalette items={paletteItems} onRun={runPalette} onClose={() => setPaletteOpen(false)} />}
+      {passwordOpen && <ChangePassword onClose={() => setPasswordOpen(false)} />}
       {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
     </>
   );

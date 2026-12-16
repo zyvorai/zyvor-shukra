@@ -7,6 +7,13 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 ### Daemon and console: user accounts
 
 - **People sign in with a name and password; keys stay for tools.** Run the daemon with `-data-dir`, create the first admin with the admin key (`shukractl user add <name> --role admin`), then add people from the console's Users page or `shukractl user`. Roles are admin and read-only. There is no default account or password. Passwords use PBKDF2-HMAC-SHA256, failed sign-ins are rate limited, sessions last 12 hours (2 idle), and removing a user or changing a role or password ends their sessions at once. See [docs/users.md](docs/users.md).
+### Console: user accounts
+
+- **Sign in with a username and a password.** When the daemon has accounts, the sign-in screen asks for a username and password, with a quiet link to use an API token instead (and back). If there are no accounts yet it shows the token form and says how to create the first admin with `shukractl user add`. A rejected sign-in shows the daemon's own words, and too many tries says how long to wait.
+- **"Need help signing in?"** A short fold-out under the form explains that there is no default admin password, where the daemon's API key comes from, and how to create the first admin. Sample-data builds show their published sample sign-in instead.
+- **An account menu** replaces the bare sign-out icon. It shows who is signed in and their role, offers Change password (people only, not API keys) and Sign out, works with the keyboard, and Escape closes it. Sign out now also ends the session at the daemon.
+- **A Users page for admins**, under Security (press g then y). List accounts with role, created, created by and last sign-in. Add a user, change a role, reset a password, or remove an account after a confirm step in the page. You cannot demote, remove or reset yourself there. Read-only callers see a plain "Admins only" notice and no menu entry.
+- **When a session ends** you land on the sign-in screen with "Your session ended. Sign in again."
 
 ### Console: a new sign-in screen
 

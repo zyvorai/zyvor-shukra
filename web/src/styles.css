@@ -674,3 +674,45 @@ main > div { animation: rise 0.5s var(--ease-apple) both; }
 .login-sample { color: var(--warning-text); }
 @keyframes login-breathe { 0%, 100% { opacity: 0.8; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); } }
 @media (prefers-reduced-motion: reduce) { .login-glow, .login-stage, .login-spin { animation: none !important; } .login-field input, .login-field label, .login-go { transition: none; } }
+
+/* ---- User accounts: sign-in help, account menu, Users page, dialogs ---- */
+.login-field-next { margin-top: 10px; }
+.login-note { width: 100%; margin: 0 0 18px; padding: 10px 14px; border-radius: var(--radius-base); background: color-mix(in srgb, var(--info) 12%, transparent); border: 1px solid color-mix(in srgb, var(--info) 35%, transparent); color: var(--text-primary); font-size: var(--fs-sm); line-height: 1.4; }
+.login-switch { min-height: 0; margin-top: 4px; padding: 6px 10px; border: 0; background: transparent; color: var(--link); font-size: 14px; border-radius: var(--radius-xs); }
+.login-switch:hover { background: transparent; text-decoration: underline; }
+.login-help { width: 100%; margin-top: 18px; text-align: left; color: var(--text-secondary); font-size: var(--fs-sm); line-height: 1.5; }
+.login-help summary { cursor: pointer; text-align: center; color: var(--text-secondary); }
+.login-help summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-xs); }
+.login-help p { margin: 10px 0 0; }
+.login-help code { color: var(--text-primary); overflow-wrap: anywhere; }
+
+.account { position: relative; display: flex; align-items: center; }
+.account-btn { width: 30px; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--bg-elevated-2); color: var(--text-primary); font-size: 13px; font-weight: 600; }
+.account-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.account-pop { position: absolute; right: 0; top: calc(100% + 10px); z-index: 60; min-width: 220px; display: flex; flex-direction: column; padding: 6px; background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-base); box-shadow: var(--card-shadow); }
+.account-who { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+.account-who span { color: var(--text-tertiary); font-size: 12px; }
+.account-pop button { text-align: left; border: 0; border-radius: var(--radius-sm); min-height: 34px; padding: 8px 12px; font-size: 14px; }
+.account-pop button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+.dialog { padding: 24px; max-width: 440px; }
+.dialog h2 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+.dialog-field { display: flex; flex-direction: column; gap: 6px; margin: 12px 0; }
+.dialog-field label { font-size: var(--fs-sm); color: var(--text-secondary); }
+.dialog-field input, .dialog-field select { padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); font: inherit; min-width: 220px; }
+.dialog-field input[aria-invalid="true"] { border-color: var(--fail-text); }
+.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
+.field-error { margin: 0; min-height: 0; color: var(--fail-text); font-size: var(--fs-sm); }
+.pw-row { display: flex; gap: 8px; align-items: center; }
+.pw-row input { flex: 1; }
+.pw-toggle { min-height: 34px; padding: 6px 14px; font-size: 13px; }
+
+.user-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.user-actions select { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-elevated); color: var(--text-primary); font: inherit; font-size: 13px; }
+.user-actions select:disabled { opacity: 0.45; }
+.user-actions + .hint { margin: 6px 0 0; }
+.user-panel td { background: var(--bg-elevated-2); }
+.user-confirm { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.user-confirm p { margin: 0; align-self: center; }
+.user-add { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
+.user-notice { color: var(--ok-text); font-size: var(--fs-sm); }

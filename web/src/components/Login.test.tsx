@@ -3,7 +3,7 @@
 
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
-import Login from './Login';
+import Login, { SignInHelp } from './Login';
 
 const html = (error?: string) => renderToStaticMarkup(<Login onLogin={() => {}} initialError={error} />);
 
@@ -33,4 +33,44 @@ test('an error is announced and tied to the field', () => {
 
 test('it says where the token lives, truthfully', () => {
   expect(html()).toContain('stays in this tab');
+});
+
+const on = { available: true, password: true, bootstrap: false };
+const pw = renderToStaticMarkup(<Login onLogin={() => {}} initialMethods={on} />);
+
+test('with accounts, the form asks for a username and a password and can switch to a token', () => {
+  expect(pw.match(/<h1/g)?.length).toBe(1);
+  expect(pw).toContain('<label for="login-username">Username</label>');
+  expect(pw).toContain('<label for="login-password">Password</label>');
+  expect(pw).toContain('Use an API token instead');
+  expect(pw).toMatch(/<button[^>]*class="login-go"[^>]*disabled/);
+  const tok = renderToStaticMarkup(<Login onLogin={() => {}} initialMethods={on} initialMode="token" />);
+  expect(tok).toContain('Sign in with a username');
+  expect(tok).toContain('id="login-token"');
+});
+
+test('without accounts there is no switch, and a first-run note says how to create one', () => {
+  const none = renderToStaticMarkup(<Login onLogin={() => {}} initialMethods={{ available: true, password: false, bootstrap: true }} />);
+  expect(none).not.toContain('Use an API token instead');
+  expect(none).toContain('id="login-token"');
+  expect(none).toContain('No accounts yet. Create the first admin with <code>shukractl user add</code>.');
+  expect(pw).not.toContain('No accounts yet');
+});
+
+test('a real daemon gets the real help, with no secret in it', () => {
+  const h = renderToStaticMarkup(<SignInHelp sample={false} />);
+  expect(h).toContain('<summary>Need help signing in?</summary>');
+  expect(h).toContain('There is no default admin password.');
+  expect(h).toContain('shukractl user add &lt;name&gt; --role admin');
+  expect(h).toContain('SHUKRA_API_KEY');
+  expect(h).toContain('~/.shukra/api-key');
+  expect(h).not.toContain('shukra</code>');
+});
+
+test('a sample build shows the published sample sign-in', () => {
+  const h = renderToStaticMarkup(<SignInHelp sample />);
+  expect(h).toContain('<code>admin</code>');
+  expect(h).toContain('<code>viewer</code>');
+  expect(h).toContain('<code>shukra</code>');
+  expect(h).not.toContain('SHUKRA_API_KEY');
 });
