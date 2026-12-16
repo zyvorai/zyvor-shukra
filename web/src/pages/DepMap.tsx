@@ -199,7 +199,7 @@ export default function DepMap() {
         Solid lines are the guest's own connections, seen on its tap. Dashed lines are the QEMU process's own connects: they are the VMM's, not the guest's, so guest_attributed is false. Destinations are grouped by network (/24 for IPv4, /64 for IPv6) or, when the guest asked for a name, by site.
       </p>
       <div className="toolbar">
-        <label>
+        <label className="toolbar-check">
           <input type="checkbox" checked={newOnly} onChange={(e) => setNewOnly(e.target.checked)} /> New edges only
         </label>
         {focus !== '' && (
