@@ -9,6 +9,10 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 - **A filter bar on the Connections page.** Chips for verdict (allowed, dropped, and would be blocked when a VM is in audit), direction (from the guest, to the guest), protocol and VM, next to the search box. A chip appears only when at least one event has that value, with a count. Values in one group are alternatives, and the groups and the search all have to hold. The page says how many events match and has a Clear filters button.
 - **The filter is in the URL.** Copy the address to share a filtered view; it survives a reload.
 - **Click a row for every field of that event.** A side panel lists each field the daemon sent for it. Escape closes it.
+### Console: isolation preview
+
+- **A read-only preview on the Isolate page.** Before you confirm, it lists the destinations the chosen VM talked to recently, split into "Would be cut" (not in the management allow list) and "Would keep working" (covered by it), grouped by address with event counts, ports and DNS or TLS names. It also says what isolation does to packets (every IPv4 and IPv6 packet is judged by the address on its other end; ARP and IPv6 neighbour discovery always pass; other protocols are dropped), shows the VM's tap and what happens when the daemon stops. It reads `/api/v1/security`, `/api/v1/events?vm=` and `/api/v1/vms` only, sends nothing, and leaves the confirm step and the disabled controls as they were.
+- The preview is built from recent events, not a live packet capture, so a destination not seen recently is not listed. Events from host processes and the VMM's own connects are left out because isolation does not judge them. Matching is exact for IPv4, IPv6 and IPv4-mapped IPv6; a malformed address or prefix is treated as not covered.
 
 ### Console: pressure and who-hurt-whom
 
