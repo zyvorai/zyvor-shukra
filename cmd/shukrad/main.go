@@ -29,6 +29,7 @@ import (
 	"github.com/zyvorai/shukra/internal/response"
 	"github.com/zyvorai/shukra/internal/sink"
 	"github.com/zyvorai/shukra/internal/state"
+	"github.com/zyvorai/shukra/internal/users"
 	"github.com/zyvorai/shukra/internal/version"
 )
 
@@ -307,7 +308,22 @@ func main() {
 	if *noAuth {
 		apiHandler = api.NewNoAuth(st)
 	} else {
-		apiHandler = api.NewWithKeys(st, api.Keys{Admin: key, ReadOnly: readOnlyKey})
+		var ua *api.UserAuth
+		if *dataDir != "" {
+			us, err := users.Open(*dataDir)
+			if err != nil {
+				log.Fatalf("users: %v", err)
+			}
+			ua = api.NewUserAuth(us)
+			if us.Count() == 0 {
+				log.Printf("users: no accounts yet. Create the first admin with: shukractl user add <name> --role admin")
+			} else {
+				log.Printf("users: %d account(s) can sign in to the console with a name and password", us.Count())
+			}
+		} else {
+			log.Printf("users: off. Accounts need -data-dir; the API keys still work")
+		}
+		apiHandler = api.NewWithAuth(st, api.Keys{Admin: key, ReadOnly: readOnlyKey}, ua)
 	}
 	mux := http.NewServeMux()
 	for _, p := range []string{"/api/", "/healthz", "/readyz", "/metrics"} {
