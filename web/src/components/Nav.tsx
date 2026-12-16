@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { useEffect, useRef, useState } from 'react';
-import type { Theme } from '../theme';
+import type { ThemePref } from '../theme';
 
 export type Page =
   | 'overview'
@@ -21,12 +21,13 @@ export type Page =
   | 'detections'
   | 'actions'
   | 'policy'
-  | 'isolate';
+  | 'isolate'
+  | 'vm';
 
 type NavLink = { page: Page; label: string; blurb: string };
 type NavGroup = { label: string; page?: Page; children?: NavLink[] };
 
-const groups: NavGroup[] = [
+export const groups: NavGroup[] = [
   { label: 'Overview', page: 'overview' },
   {
     label: 'Investigate',
@@ -72,14 +73,16 @@ const CLOSE_DELAY_MS = 450;
 export default function Nav({
   page,
   setPage,
-  theme,
-  onToggleTheme,
+  themePref,
+  onThemePref,
+  onSearch,
   onLogout,
 }: {
   page: Page;
   setPage: (p: Page) => void;
-  theme: Theme;
-  onToggleTheme: () => void;
+  themePref: ThemePref;
+  onThemePref: (t: ThemePref) => void;
+  onSearch: () => void;
   onLogout: () => void;
 }) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -114,8 +117,8 @@ export default function Nav({
     <nav className="nav" aria-label="Global" ref={navRef}>
       <div className="nav-inner">
         <button type="button" className="brand" onClick={() => setPage('overview')} aria-label="Shukra home">
-          <img src="/zyvor-mark.svg" alt="" className="brand-mark" />
-          Shukra
+          <img src="/shukra-mark.svg" alt="" className="brand-mark" />
+          <span className="brand-name">Shukra</span>
         </button>
         <div className="navlinks">
           {groups.map((g) =>
@@ -123,7 +126,7 @@ export default function Nav({
               <div key={g.label} className="navgroup" onMouseEnter={() => scheduleOpen(g.label)} onMouseLeave={scheduleClose}>
                 <button
                   type="button"
-                  className={g.children.some((c) => c.page === page) ? 'active' : ''}
+                  className={g.children.some((c) => c.page === page) || (g.label === 'Investigate' && page === 'vm') ? 'active' : ''}
                   aria-haspopup="true"
                   aria-expanded={openGroup === g.label}
                   onClick={() => setOpenGroup((cur) => (cur === g.label ? null : g.label))}
@@ -158,14 +161,41 @@ export default function Nav({
           )}
         </div>
         <div className="nav-actions">
-          <button type="button" className="theme-toggle" onClick={onLogout} aria-label="Log out">
+          <button type="button" className="search-btn" onClick={onSearch} aria-label="Search the console" aria-keyshortcuts="Control+K Meta+K">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4.5 4.5" strokeLinecap="round" />
+            </svg>
+            <span>Search</span>
+            <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>
+          </button>
+          <div className="theme-switch" role="radiogroup" aria-label="Appearance">
+            {(['dark', 'light', 'system'] as ThemePref[]).map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={themePref === t}
+                aria-label={t === 'system' ? 'Match the system' : t === 'dark' ? 'Dark' : 'Light'}
+                title={t === 'system' ? 'System' : t === 'dark' ? 'Dark' : 'Light'}
+                className={themePref === t ? 'on' : ''}
+                onClick={() => onThemePref(t)}
+              >
+                {t === 'dark' ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg>
+                ) : t === 'light' ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
+                )}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="theme-toggle" onClick={onLogout} aria-label="Log out" title="Log out">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden>
               <path d="M15 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8" />
               <path d="M10 12h11m0 0-3.5-3.5M21 12l-3.5 3.5" />
             </svg>
-          </button>
-          <button type="button" className="theme-toggle" onClick={onToggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-            {theme === 'dark' ? 'Light' : 'Dark'}
           </button>
         </div>
       </div>

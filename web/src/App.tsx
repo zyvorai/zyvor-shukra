@@ -1,8 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect, useState } from 'react';
-import Nav, { type Page } from './components/Nav';
+import { useEffect, useMemo, useState } from 'react';
+import CommandPalette, { ShortcutHelp } from './components/CommandPalette';
+import Nav, { groups, type Page } from './components/Nav';
 import PageHero, { type HeroTint } from './components/PageHero';
 import Login from './components/Login';
 import Actions from './pages/Actions';
@@ -11,19 +12,21 @@ import Advice from './pages/Advice';
 import Contention from './pages/Contention';
 import Overview from './pages/Overview';
 import VMs from './pages/VMs';
+import VMDetail from './pages/VMDetail';
 import Recorder from './pages/Recorder';
 import Explain from './pages/Explain';
 import { Block, Connections, Drops, KVM, Memory, Programs, Sched } from './pages/Traces';
 import { Detections, Isolate } from './pages/Security';
 import { token, setToken } from './api';
-import { applyTheme, readStoredTheme, toggleTheme, type Theme } from './theme';
+import { GO_KEYS, isTypingTarget, type PaletteItem } from './palette';
+import { buildHash, parseRoute } from './route';
+import { applyThemePref, nextThemePref, readStoredThemePref, resolveTheme, systemPrefersDark, type ThemePref } from './theme';
 
-const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate'];
+const pages: Page[] = ['overview', 'vms', 'recorder', 'explain', 'kvm', 'sched', 'contention', 'advice', 'block', 'memory', 'programs', 'connections', 'drops', 'detections', 'actions', 'policy', 'isolate', 'vm'];
 
-function readPage(): Page {
-  const m = window.location.hash.match(/page=([a-z]+)/);
-  const id = m?.[1] as Page | undefined;
-  return id && pages.includes(id) ? id : 'overview';
+function readRoute(): { page: Page; vm: string } {
+  const r = parseRoute(window.location.hash, pages);
+  return { page: r.page as Page, vm: r.vm };
 }
 
 const heroes: Partial<Record<Page, { eyebrow: string; title: string; lede: string; tint?: HeroTint }>> = {
@@ -46,25 +49,47 @@ const heroes: Partial<Record<Page, { eyebrow: string; title: string; lede: strin
 };
 
 export default function App() {
-  const [page, setPageState] = useState<Page>(readPage);
+  const [route, setRoute] = useState(readRoute);
+  const page = route.page;
   const [loggedIn, setLoggedIn] = useState(() => Boolean(token()));
   const [authError, setAuthError] = useState('');
-  const [theme, setTheme] = useState<Theme>(() => {
-    const t = readStoredTheme();
-    applyTheme(t);
+  const [themePref, setThemePrefState] = useState<ThemePref>(() => {
+    const t = readStoredThemePref();
+    applyThemePref(t);
     return t;
   });
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  function setThemePref(t: ThemePref) {
+    applyThemePref(t);
+    setThemePrefState(t);
+  }
 
   function setPage(p: Page) {
-    window.location.hash = `page=${p}`;
-    setPageState(p);
+    window.location.hash = buildHash(p);
+    setRoute({ page: p, vm: '' });
+  }
+
+  function openVM(name: string) {
+    window.location.hash = buildHash('vm', name);
+    setRoute({ page: 'vm', vm: name });
   }
 
   useEffect(() => {
-    const onHash = () => setPageState(readPage());
+    const onHash = () => setRoute(readRoute());
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  // System follows the OS while it stays selected, including when the OS flips at sunset.
+  useEffect(() => {
+    if (themePref !== 'system' || typeof matchMedia !== 'function') return;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    const onChange = () => document.documentElement.setAttribute('data-theme', resolveTheme('system', systemPrefersDark()));
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [themePref]);
 
   useEffect(() => {
     const onExpired = () => {
@@ -75,13 +100,78 @@ export default function App() {
     return () => window.removeEventListener('shukra-auth-expired', onExpired);
   }, []);
 
+  // Keyboard: Cmd/Ctrl+K or "/" searches, "g" then a letter goes to a page, "t" cycles the theme, "?" lists them.
+  useEffect(() => {
+    if (!loggedIn) return;
+    let armed = 0;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setHelpOpen(false);
+        setPaletteOpen((o) => !o);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target) || paletteOpen || helpOpen) return;
+      const now = Date.now();
+      if (armed && now - armed < 1200) {
+        armed = 0;
+        const target = GO_KEYS[e.key.toLowerCase()];
+        if (target) {
+          e.preventDefault();
+          setPage(target as Page);
+        }
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        setPaletteOpen(true);
+      } else if (e.key === '?') {
+        e.preventDefault();
+        setHelpOpen(true);
+      } else if (e.key === 't') {
+        setThemePref(nextThemePref(themePref));
+      } else if (e.key === 'g') {
+        armed = now;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [loggedIn, paletteOpen, helpOpen, themePref]);
+
+  const paletteItems = useMemo<PaletteItem[]>(() => {
+    const out: PaletteItem[] = [];
+    for (const g of groups) {
+      if (g.page) out.push({ id: `page:${g.page}`, group: 'Pages', label: g.label, hint: 'Overview of the host' });
+      for (const c of g.children || []) out.push({ id: `page:${c.page}`, group: 'Pages', label: c.label, hint: c.blurb, keywords: g.label });
+    }
+    out.push(
+      { id: 'act:theme', group: 'Actions', label: 'Switch appearance', hint: 'Cycle dark, light and system', keywords: 'theme dark light mode' },
+      { id: 'act:help', group: 'Actions', label: 'Keyboard shortcuts', hint: 'List every shortcut', keywords: 'keys help' },
+      { id: 'act:logout', group: 'Actions', label: 'Log out', hint: 'Forget the API token', keywords: 'sign out' },
+    );
+    return out;
+  }, []);
+
+  function runPalette(id: string) {
+    setPaletteOpen(false);
+    if (id.startsWith('page:')) setPage(id.slice(5) as Page);
+    else if (id.startsWith('vm:')) openVM(id.slice(3));
+    else if (id === 'act:theme') setThemePref(nextThemePref(themePref));
+    else if (id === 'act:help') setHelpOpen(true);
+    else if (id === 'act:logout') {
+      setToken('');
+      setLoggedIn(false);
+    }
+  }
+
   if (!loggedIn) {
     return <Login initialError={authError} onLogin={() => { setAuthError(''); setLoggedIn(true); }} />;
   }
 
   const body = {
     overview: <Overview />,
-    vms: <VMs />,
+    vms: <VMs open={openVM} />,
+    vm: <VMDetail name={route.vm} go={(p) => setPage(p as Page)} />,
     recorder: <Recorder />,
     explain: <Explain />,
     kvm: <KVM />,
@@ -105,8 +195,9 @@ export default function App() {
       <Nav
         page={page}
         setPage={setPage}
-        theme={theme}
-        onToggleTheme={() => setTheme((t) => toggleTheme(t))}
+        themePref={themePref}
+        onThemePref={setThemePref}
+        onSearch={() => setPaletteOpen(true)}
         onLogout={() => {
           setToken('');
           setLoggedIn(false);
@@ -128,6 +219,8 @@ export default function App() {
           {body}
         </div>
       </main>
+      {paletteOpen && <CommandPalette items={paletteItems} onRun={runPalette} onClose={() => setPaletteOpen(false)} />}
+      {helpOpen && <ShortcutHelp onClose={() => setHelpOpen(false)} />}
     </>
   );
 }

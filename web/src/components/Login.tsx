@@ -27,7 +27,7 @@ export default function Login({ onLogin, initialError = '' }: { onLogin: () => v
   return (
     <div className="login-shell">
       <div className="login-info">
-        <img src="/zyvor-mark.svg" alt="" className="login-logo" />
+        <img src="/shukra-mark.svg" alt="" className="login-logo" />
         <p className="eyebrow">Shukra · Zyvor</p>
         <h1>Shukra.</h1>
         <p>eBPF-powered runtime intelligence and security for KVM. Observe, protect, and explain every workload from the host.</p>

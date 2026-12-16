@@ -4,6 +4,14 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 
 ## Unreleased
 
+### Console redesign
+
+- **A new Shukra mark.** A ring that watches from outside around the workload it sees, as `web/public/shukra-mark.svg`; it replaces the borrowed Zyvor Z in the console header, the sign-in page, the tab icon and `site/favicon.svg`.
+- **Dark is the default, with Light and System.** The header has a three-way appearance switch. System follows the OS and changes live when the OS does. The choice is applied before the first paint, so a reload no longer flashes the wrong theme.
+- **Search and shortcuts.** Cmd/Ctrl+K or `/` opens a palette that finds pages, VMs and actions. `g` then a letter jumps to a page, `t` cycles the theme, `?` lists every shortcut. Shortcuts stay quiet while you type in a field.
+- **A page per VM.** `#page=vm&name=...` gathers one VM's identity and threads, KVM, scheduler, block and host-memory numbers, the Explain findings, its detections and the last minute of the flight recorder, each linking to the full page. The Virtual machines cards open it.
+- **Polish.** Visible focus rings, reduced-motion support, tabular numbers, a tighter Overview header and a scrolling header on a phone.
+
 ### Host network control-plane events
 
 - **Link, address, route and neighbor changes are events.** The daemon listens to the kernel's routing Netlink groups and records `netlink_link`, `netlink_address`, `netlink_route`, `netlink_neighbor` and `netlink_error`, each `attribution: "host-netlink"`. A change on a VM's own tap names that VM; a host interface does not, and goes to the `_host` recorder. Naming the VM does not mean the guest made the change (`guest_attributed` stays false). They share the host-network share of the event list with `tcp_connect`. See [Netlink control-plane events](docs/netlink.md).
