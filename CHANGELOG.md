@@ -18,6 +18,13 @@ Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Push
 - **A Compare page.** Pick a VM and two moments, A (default: an hour ago) and B (default: now), and see the numbers that moved most, ranked, each with its A value, B value, the change and a plain sentence. Reach it from Investigate, the search box, or `g` then `x`.
 - **Only what the daemon stored.** Both moments come from `/api/v1/incident?at=`, which builds a verdict from stored snapshots (every 5 minutes, kept only when the daemon runs with a data directory, up to a 6 hour look-back). A moment with no stored data says so and nothing is compared. A number the verdict does not name at one moment shows as "new" or "gone", never as zero, because the daemon names it only above its own reporting level.
 - **What is compared.** Preemption time, count and share, block p99 and requests, run-queue and KVM exit p99, retransmits and tap drops (read from the verdict's evidence lines), recorder events by kind, and detections. Changes rank by size relative to A; very small values are ignored, and the sentences are in `web/src/compare.ts` with tests.
+### Console: dependency map
+
+- **A Dependency map page** (Network menu, or `g` then `w`). Each VM is a node on the left, each network or site it reaches is a node on the right, and each observed connection is a curve between them. A thicker line means more often (log scale, so one busy edge does not flatten the rest). The layout is fixed by the data, so the same events draw the same picture on every refresh.
+- **Grouped so it stays readable.** Addresses group by network (/24 for IPv4, /64 for IPv6), the same way baselines learn them; when the guest asked for a name (DNS or TLS server name) the edge goes to the site instead. At most 12 destination groups are drawn, new and dropped ones first, and the rest fold into one "+N more" node. Click a VM to focus it, or tick "New edges only".
+- **New and dropped edges are marked in words.** NEW means the destination is not in that VM's learned baseline (only when the daemon has a baseline with something learned for it; otherwise nothing is called new). DROP means isolation dropped a connect attempt. Packets dropped on a VM's tap are a per-VM total, so they are shown on the VM and not on an edge.
+- **The VMM is never shown as the guest.** Solid lines are the guest's own connections, seen on its tap with `guest_attributed` true. Dashed lines are the QEMU process's own connects, labelled as the VMM's, and they are never compared with the baseline.
+- **A table of every edge** sits under the graph, for screen readers and for copying.
 
 ### Console: pressure and who-hurt-whom
 
