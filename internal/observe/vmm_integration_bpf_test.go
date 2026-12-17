@@ -55,6 +55,7 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 	t.Cleanup(func() { SetWatched(nil) })
 	logWatched(t, "right after SetWatched", me)
 	logVMMStats(t, "before the first subtest")
+	probeWatchedOpens(t, me)
 
 	// found waits for an event that satisfies pred, since the ring is read by another goroutine.
 	found := func(pred func(event.Event) bool) (event.Event, bool) {
@@ -410,4 +411,36 @@ func logWatched(t *testing.T, when string, me uint32) {
 	if n != 1 {
 		t.Logf("vmm_watched %s: %d collections named vmm are loaded, expected 1", when, n)
 	}
+}
+
+// probeWatchedOpens makes a few opens of paths that do not exist, at growing delays after SetWatched, and says for each
+// whether the kernel counted it as made by a watched process. CI has shown the first open after SetWatched not being
+// counted as watched even though the pid was already in vmm_watched, while opens a couple of seconds later were. This
+// shows how long after SetWatched the first open starts being counted, and on which thread each was made, so a
+// timing effect can be told from a one-off. It asserts nothing; the subtests below do the testing.
+//
+// Only root_direct and submitted can be attributed to this process (the other counters also move for every other
+// process on the machine), so those are what is reported per open, with the other two for scale.
+func probeWatchedOpens(t *testing.T, me uint32) {
+	t.Helper()
+	delays := []time.Duration{0, time.Millisecond, 2 * time.Millisecond, 5 * time.Millisecond, 10 * time.Millisecond,
+		20 * time.Millisecond, 50 * time.Millisecond, 100 * time.Millisecond, 200 * time.Millisecond, 500 * time.Millisecond}
+	start := time.Now()
+	for i, at := range delays {
+		if wait := time.Until(start.Add(at)); wait > 0 {
+			time.Sleep(wait)
+		}
+		before, ok := VMMStats()
+		if !ok {
+			t.Logf("watched-open probe: the vmm counters are not available")
+			return
+		}
+		_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-probe-%d-%d", me, i))
+		after, _ := VMMStats()
+		t.Logf("watched-open probe %d, %v after the start, tid %d: root_direct %+d, submitted %+d (all processes: open_entered %+d, not_watched %+d)",
+			i, time.Since(start).Round(time.Microsecond), unix.Gettid(),
+			int64(after["root_direct"])-int64(before["root_direct"]), int64(after["submitted"])-int64(before["submitted"]),
+			int64(after["open_entered"])-int64(before["open_entered"]), int64(after["not_watched"])-int64(before["not_watched"]))
+	}
+	time.Sleep(1100 * time.Millisecond) // leave the rate limit a fresh second for the first subtest
 }
