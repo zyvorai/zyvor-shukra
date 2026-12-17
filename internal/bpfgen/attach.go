@@ -115,7 +115,16 @@ func attachSection(section string, prog *ebpf.Program) error {
 		rest := section[len(tp):]
 		for i := 0; i < len(rest); i++ {
 			if rest[i] == '/' {
-				l, err = link.Tracepoint(rest[:i], rest[i+1:], prog, nil)
+				group, name := rest[:i], rest[i+1:]
+				l, err = link.Tracepoint(group, name, prog, nil)
+				if err == nil && group == perCPUGroup {
+					// Without an event on every CPU the hook runs on CPU 0 only (see percpu_attach.go).
+					var werr error
+					if l, werr = spreadOverCPUs(l, group, name); werr != nil {
+						l.Close()
+						return fmt.Errorf("every-CPU events: %w", werr)
+					}
+				}
 				break
 			}
 		}
