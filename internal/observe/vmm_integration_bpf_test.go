@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"syscall"
@@ -425,6 +426,8 @@ func probeWatchedOpens(t *testing.T, me uint32) {
 	t.Helper()
 	delays := []time.Duration{0, time.Millisecond, 2 * time.Millisecond, 5 * time.Millisecond, 10 * time.Millisecond,
 		20 * time.Millisecond, 50 * time.Millisecond, 100 * time.Millisecond, 200 * time.Millisecond, 500 * time.Millisecond}
+	existing := taskIDs()
+	t.Logf("watched-open probe: threads of this process before the first open: %s", describeTasks(existing))
 	start := time.Now()
 	for i, at := range delays {
 		if wait := time.Until(start.Add(at)); wait > 0 {
@@ -437,10 +440,121 @@ func probeWatchedOpens(t *testing.T, me uint32) {
 		}
 		_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-probe-%d-%d", me, i))
 		after, _ := VMMStats()
-		t.Logf("watched-open probe %d, %v after the start, tid %d: root_direct %+d, submitted %+d (all processes: open_entered %+d, not_watched %+d)",
-			i, time.Since(start).Round(time.Microsecond), unix.Gettid(),
+		t.Logf("watched-open probe %d, %v after the start, tid %d (existed before the probe: %v): root_direct %+d, submitted %+d (all processes: open_entered %+d, not_watched %+d)",
+			i, time.Since(start).Round(time.Microsecond), unix.Gettid(), existing[unix.Gettid()],
 			int64(after["root_direct"])-int64(before["root_direct"]), int64(after["submitted"])-int64(before["submitted"]),
 			int64(after["open_entered"])-int64(before["open_entered"]), int64(after["not_watched"])-int64(before["not_watched"]))
 	}
+	probeThreads(t, me)
 	time.Sleep(1100 * time.Millisecond) // leave the rate limit a fresh second for the first subtest
+}
+
+// taskIDs lists the threads of this process (the numbers in /proc/self/task).
+func taskIDs() map[int]bool {
+	out := map[int]bool{}
+	ents, err := os.ReadDir("/proc/self/task")
+	if err != nil {
+		return out
+	}
+	for _, e := range ents {
+		var id int
+		if _, err := fmt.Sscanf(e.Name(), "%d", &id); err == nil {
+			out[id] = true
+		}
+	}
+	return out
+}
+
+func describeTasks(tasks map[int]bool) string {
+	var ids []int
+	for id := range tasks {
+		ids = append(ids, id)
+	}
+	sort.Ints(ids)
+	var parts []string
+	for _, id := range ids {
+		comm, _ := os.ReadFile(fmt.Sprintf("/proc/self/task/%d/comm", id))
+		parts = append(parts, fmt.Sprintf("%d(%s)", id, strings.TrimSpace(string(comm))))
+	}
+	return fmt.Sprintf("%d: %s", len(ids), strings.Join(parts, " "))
+}
+
+// threadProbeResult is what one open on one thread moved in the kernel counters.
+type threadProbeResult struct {
+	tid                     int
+	rootDirect, submitted   int64
+	openEntered, notWatched int64
+	existedBefore           bool
+}
+
+// probeThreads asks, thread by thread, whether an open made on that thread reaches the vmm program. The probe above
+// showed opens on one thread never reaching the hook (open_entered did not move for any process) while opens on
+// another thread, a few tens of milliseconds later, did. This separates "the thread" from "the time":
+//
+//	fresh:   each open is made on a thread that did not exist a moment before (a goroutine locked to its thread
+//	         that then exits takes its thread with it, so the next one gets a new thread), eight times in a row;
+//	parked:  eight threads are created and kept alive, then each in turn makes an open, so the older threads of
+//	         a process are tried as well as new ones.
+//
+// A line says root_direct +1 when the hook ran and recognised the process, +0 when it did not (not_watched is
+// reported too: it moves when the hook ran and did not recognise the caller). One open at a time, so what moved
+// can be put down to it. Nothing is asserted.
+func probeThreads(t *testing.T, me uint32) {
+	t.Helper()
+	one := func(label string, i int, before map[int]bool) threadProbeResult {
+		tid := unix.Gettid()
+		pre, ok := VMMStats()
+		if !ok {
+			return threadProbeResult{tid: tid}
+		}
+		_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-thread-%d-%s-%d", me, label, i))
+		post, _ := VMMStats()
+		d := func(k string) int64 { return int64(post[k]) - int64(pre[k]) }
+		return threadProbeResult{tid: tid, rootDirect: d("root_direct"), submitted: d("submitted"), openEntered: d("open_entered"),
+			notWatched: d("not_watched"), existedBefore: before[tid]}
+	}
+	report := func(label string, i int, r threadProbeResult) {
+		verdict := "COUNTED"
+		if r.rootDirect == 0 {
+			verdict = "MISSED"
+		}
+		t.Logf("thread probe %s %d: tid %d (existed before this probe: %v): %s; root_direct %+d, submitted %+d (all processes: open_entered %+d, not_watched %+d)",
+			label, i, r.tid, r.existedBefore, verdict, r.rootDirect, r.submitted, r.openEntered, r.notWatched)
+	}
+
+	for i := 0; i < 8; i++ {
+		before := taskIDs()
+		done := make(chan threadProbeResult)
+		go func(i int) {
+			runtime.LockOSThread() // never unlocked: the thread ends with the goroutine, so the next round gets a new one
+			done <- one("fresh", i, before)
+		}(i)
+		report("fresh", i, <-done)
+	}
+
+	type request struct{ reply chan threadProbeResult }
+	workers := make([]chan request, 8)
+	ready := make(chan int, 8)
+	for i := range workers {
+		workers[i] = make(chan request)
+		go func(i int) {
+			runtime.LockOSThread()
+			ready <- unix.Gettid()
+			for r := range workers[i] {
+				r.reply <- one("parked", i, nil)
+			}
+		}(i)
+	}
+	for range workers {
+		<-ready
+	}
+	t.Logf("thread probe parked: threads of this process now: %s", describeTasks(taskIDs()))
+	for i, ch := range workers {
+		reply := make(chan threadProbeResult)
+		ch <- request{reply}
+		report("parked", i, <-reply)
+	}
+	for _, ch := range workers {
+		close(ch)
+	}
 }
