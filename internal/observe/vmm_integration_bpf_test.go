@@ -16,6 +16,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/unix"
 
@@ -453,6 +454,7 @@ func probeWatchedOpens(t *testing.T, me uint32) {
 		settle(t, fmt.Sprintf("probe %d", i), path, callAt, returnedAt, before, after)
 	}
 	probeThreads(t, me)
+	probeCPUs(t, me)
 	time.Sleep(1100 * time.Millisecond) // leave the rate limit a fresh second for the first subtest
 }
 
@@ -602,4 +604,64 @@ func settle(t *testing.T, label, path string, callAt, returnedAt time.Time, befo
 	t.Logf("timing %s: %s; root_direct right after the open %+d, after settling %+d; submitted right after %+d, after settling %+d",
 		label, ev, d(before, immediate, "root_direct"), d(before, settled, "root_direct"),
 		d(before, immediate, "submitted"), d(before, settled, "submitted"))
+}
+
+// currentCPU is the CPU the calling thread is on right now (it can change a moment later unless the thread is pinned).
+func currentCPU() int {
+	var cpu, node uint
+	if _, _, e := unix.RawSyscall(unix.SYS_GETCPU, uintptr(unsafe.Pointer(&cpu)), uintptr(unsafe.Pointer(&node)), 0); e != 0 {
+		return -1
+	}
+	return int(cpu)
+}
+
+// probeCPUs asks whether the vmm program sees an open depending on which CPU it is made on. The thread is pinned to
+// each CPU it is allowed to run on in turn, twice over, makes one open of a path that does not exist, and the
+// counters say whether the program counted it as made by the watched process. The earlier probes made opens on
+// whatever CPU the scheduler chose and found that some were counted and some were not, at random; if the misses
+// follow the CPU, this shows which. The thread's own affinity is put back afterwards. Nothing is asserted.
+func probeCPUs(t *testing.T, me uint32) {
+	t.Helper()
+	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
+	var orig unix.CPUSet
+	if err := unix.SchedGetaffinity(0, &orig); err != nil {
+		t.Logf("cpu probe: cannot read the affinity: %v", err)
+		return
+	}
+	defer unix.SchedSetaffinity(0, &orig)
+	t.Logf("cpu probe: %d CPUs allowed for this thread", orig.Count())
+	counted, missed := map[int]int{}, map[int]int{}
+	for round := 0; round < 2; round++ {
+		for cpu := 0; cpu < 1024; cpu++ {
+			if !orig.IsSet(cpu) {
+				continue
+			}
+			var one unix.CPUSet
+			one.Set(cpu)
+			if err := unix.SchedSetaffinity(0, &one); err != nil {
+				t.Logf("cpu probe: cannot pin to cpu %d: %v", cpu, err)
+				continue
+			}
+			pre, ok := VMMStats()
+			if !ok {
+				t.Logf("cpu probe: the vmm counters are not available")
+				return
+			}
+			on := currentCPU()
+			_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-cpu-%d-%d-%d", me, round, cpu))
+			post, _ := VMMStats()
+			d := int64(post["root_direct"]) - int64(pre["root_direct"])
+			verdict := "COUNTED"
+			if d == 0 {
+				verdict = "MISSED"
+				missed[cpu]++
+			} else {
+				counted[cpu]++
+			}
+			t.Logf("cpu probe round %d: pinned to cpu %d (running on %d, after: %d): %s; root_direct %+d, submitted %+d",
+				round, cpu, on, currentCPU(), verdict, d, int64(post["submitted"])-int64(pre["submitted"]))
+		}
+	}
+	t.Logf("cpu probe summary: counted on %v, missed on %v (CPU: number of rounds)", counted, missed)
 }
