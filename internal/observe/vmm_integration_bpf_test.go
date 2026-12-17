@@ -48,6 +48,7 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 		events = append(events, e)
 		mu.Unlock()
 	})
+	t.Cleanup(func() { logVMMStats(t, "at the end") })
 	me := uint32(os.Getpid())
 	SetWatched([]uint32{me})
 	t.Cleanup(func() { SetWatched(nil) })
@@ -334,6 +335,14 @@ func diagnose(t *testing.T, mu *sync.Mutex, events *[]event.Event) {
 		counts[fmt.Sprintf("%v/%s", e.Kind, e.Syscall)]++
 	}
 	t.Logf("no matching event; %d received so far, %d dropped by the reader, by kind: %v", len(*events), lost.Load(), counts)
+	logVMMStats(t, "at the failed wait")
+	empty := 0
+	for _, e := range *events {
+		if e.Kind == event.KindVMMOpen && e.Path == "" {
+			empty++
+		}
+	}
+	t.Logf("open events that arrived with an empty path: %d", empty)
 	from := len(*events) - 5
 	if from < 0 {
 		from = 0
@@ -341,4 +350,16 @@ func diagnose(t *testing.T, mu *sync.Mutex, events *[]event.Event) {
 	for _, e := range (*events)[from:] {
 		t.Logf("  recent: %s pid %d tgid %d comm %q path %q", e.Syscall, e.PID, e.TGID, e.Comm, e.Path)
 	}
+}
+
+// logVMMStats prints the kernel-side counters of the vmm program (see VMM_STAT_ in bpf/vmm.bpf.c): the reader's
+// "dropped" count cannot see a call the program refused to report or a record the ring had no room for.
+func logVMMStats(t *testing.T, when string) {
+	t.Helper()
+	st, ok := VMMStats()
+	if !ok {
+		t.Logf("vmm kernel counters %s: not available", when)
+		return
+	}
+	t.Logf("vmm kernel counters %s: %v", when, st)
 }

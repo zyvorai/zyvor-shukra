@@ -44,3 +44,36 @@ func StartVMM(handler func(event.Event)) {
 		}
 	})
 }
+
+// vmmStatNames are the slots of vmm_stats in bpf/vmm.bpf.c, in the order of its VMM_STAT_ enum.
+var vmmStatNames = []string{
+	"root_direct", "root_walk", "rate_denied", "reserve_failed", "path_empty", "fork_recorded", "fork_failed", "submitted",
+}
+
+// VMMStats returns the diagnostic counters of the VMM tripwire program, summed over the CPUs: where a call went that
+// a test expected to see. ok is false when the program is not loaded. They are read only from the integration test.
+func VMMStats() (stats map[string]uint64, ok bool) {
+	for _, live := range bpfgen.Collections() {
+		if live.Coll == nil || live.Name != "vmm" {
+			continue
+		}
+		m := live.Coll.Maps["vmm_stats"]
+		if m == nil {
+			return nil, false
+		}
+		stats = make(map[string]uint64, len(vmmStatNames))
+		for i, name := range vmmStatNames {
+			var perCPU []uint64
+			if err := m.Lookup(uint32(i), &perCPU); err != nil {
+				return nil, false
+			}
+			var sum uint64
+			for _, v := range perCPU {
+				sum += v
+			}
+			stats[name] = sum
+		}
+		return stats, true
+	}
+	return nil, false
+}
