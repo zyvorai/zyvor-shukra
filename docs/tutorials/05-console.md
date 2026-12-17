@@ -4,7 +4,7 @@ The console is the same API as `shukractl`, drawn for a person who is not going 
 
 ## Sign in
 
-Open `http://127.0.0.1:30970` on the hypervisor (the unit does not listen on other addresses). Enter the API token. That token (`SHUKRA_API_KEY` from `/etc/shukra/env` on a packaged install, or `shukra` only when you started the binary yourself with the variable unset) is the only credential. There is no username. The console keeps the token in memory for that page load only, so a reload, or the log-out button, asks for it again, and nothing secret is left in the browser's storage. Light and dark follow `shukra-theme`.
+Open `http://127.0.0.1:30970` on the hypervisor (the unit does not listen on other addresses). With accounts turned on (see [users](../users.md)), enter your name and password. Otherwise, or to sign in as a tool would, choose **Use an API token instead** and enter the token. That token (`SHUKRA_API_KEY` from `/etc/shukra/env` on a packaged install, or `shukra` only when you started the binary yourself with the variable unset) is the credential for a daemon with no accounts. There is no default username or password: [First sign-in](03-deploy.md#first-sign-in) says where the key is and how to make the first admin. The console keeps the token or session in memory for that page load only, so a reload, or the log-out button, asks for it again, and nothing secret is left in the browser's storage. Light and dark follow `shukra-theme`.
 
 A wrong token does not open a fixture. It says `The API token was rejected.`, or `Could not reach shukrad. Check the URL and try again.` when the daemon does not answer. Fixture data exists only when you start Vite with `VITE_FIXTURE=1`.
 

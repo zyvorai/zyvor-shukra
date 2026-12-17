@@ -104,8 +104,9 @@ Learn what a VM may connect to, audit it, then enforce. Isolate a VM on approval
 
 | | |
 |---|---|
-| **A new console** (Unreleased) | Dark by default, with light and system themes, a command palette (⌘K) and keyboard shortcuts. A page per VM with a pressure strip (CPU wait, I/O queue, memory), a who-hurt-whom CPU grid, an incident timeline, a dependency map, a Compare page for two moments, a read-only isolation preview, and filters on the Connections page. |
-| **Host network control-plane events** (Unreleased) | Link, address, route and neighbor changes from Netlink become events; a change that can cut a VM off (tap deleted or down, default route removed) is a detection with nothing to configure. |
+| **People sign in with a name and a password** (0.2.0) | Run the daemon with `-data-dir`, create the first admin with `shukractl user add <name> --role admin`, and add people from the console's Users page. Two roles, admin and read-only; the API keys stay for tools. There is no default account or password ([First sign-in](docs/tutorials/03-deploy.md#first-sign-in), [Users](docs/users.md)). |
+| **A new console** (0.2.0) | Dark by default, with light and system themes, a command palette (⌘K) and keyboard shortcuts. A page per VM with a pressure strip (CPU wait, I/O queue, memory), a who-hurt-whom CPU grid, an incident timeline, a dependency map, a Compare page for two moments, a read-only isolation preview, and filters on the Connections page. |
+| **Host network control-plane events** (0.2.0) | Link, address, route and neighbor changes from Netlink become events; a change that can cut a VM off (tap deleted or down, default route removed) is a detection with nothing to configure. |
 | **Egress policy** (0.1.0) | `shukractl policy` learns which networks a VM connects to, audits the list first, and enforces only with a management allow list and a confirm timer or `--permanent`. |
 | **VMM tripwires** (0.1.0) | The `vmm` program flags a QEMU process, or anything it started, opening sensitive files or making calls a VMM never makes. |
 | **TLS server names** (0.1.0) | `guest_tls` events: the SNI, ALPN, version and JA3 of each ClientHello a guest sends, seen on its tap; `-tls-events=false` turns it off. |
@@ -268,7 +269,7 @@ Every tutorial and reference page is listed in [docs/index.md](docs/index.md).
 
 ## Maturity
 
-Shukra **0.1.0** is tagged; [CHANGELOG.md](CHANGELOG.md) lists what has merged to `main` since, and [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md) describes the release. Responses, egress policy and baselines are off until you configure or apply them, guest traffic and isolation need Linux 6.6+ (TCX), and every limit is listed in [What it does not do](docs/what-it-does-not-do.md).
+Shukra **0.2.0** is tagged; [CHANGELOG.md](CHANGELOG.md) lists what has merged to `main` since, and [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md) describes the release ([0.1.0](docs/releases/v0.1.0.md) before it). Responses, egress policy and baselines are off until you configure or apply them, guest traffic and isolation need Linux 6.6+ (TCX), and every limit is listed in [What it does not do](docs/what-it-does-not-do.md).
 
 ---
 

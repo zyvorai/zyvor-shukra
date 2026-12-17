@@ -15,7 +15,7 @@ For anyone building or installing Shukra. Do these in order.
 For operators and on-call. Each stands alone once the daemon is running.
 
 4. [Operator CLI](04-shukractl.md) — the daily commands, JSON, the isolate record, and a map of the rest. Start here after a deploy.
-5. [Console](05-console.md) — what each of the sixteen pages is for, and the banner you should not click past. For people who would rather click than pipe JSON.
+5. [Console](05-console.md) — what each of the twenty-four pages is for, and the banner you should not click past. For people who would rather click than pipe JSON.
 6. [Detection rules](06-watchlist.md) — destinations, ports, names, exec allow-list, per-VM thresholds, suppression, and the detections that need no rule. For whoever writes the rules file.
 7. [Alert sinks](07-alert-sinks.md) — webhook (signed), syslog and file delivery, and how to send a test alert. For whoever has to be told when something fires.
 
