@@ -255,6 +255,71 @@ func TestKernelIntegration(t *testing.T) {
 		}
 	})
 
+	// A diagnostic, not a test: it asserts nothing. The vmm tripwire was found to see opens only on CPU 0 of a
+	// 4-CPU runner (see the cpu probe lines of TestKernelIntegrationVMMTripwires). This repeats that kind of check for
+	// the other programs: the thread is pinned to each CPU it may use in turn, makes one connect (counted per thread
+	// by the net program) and runs one /bin/true (an exec event from the sched program; the child inherits the
+	// pinning), and the log says COUNTED or MISSED per CPU. If these show every CPU counted, the CPU-0 limit is
+	// particular to vmm.
+	t.Run("diagnostic: connects and execs on every CPU", func(t *testing.T) {
+		runtime.LockOSThread()
+		defer runtime.UnlockOSThread()
+		tid := uint32(syscall.Gettid())
+		var orig unix.CPUSet
+		if err := unix.SchedGetaffinity(0, &orig); err != nil {
+			t.Logf("all-programs cpu sweep: cannot read the affinity: %v", err)
+			return
+		}
+		defer unix.SchedSetaffinity(0, &orig)
+		self := uint32(os.Getpid())
+		t.Logf("all-programs cpu sweep: %d CPUs allowed", orig.Count())
+		connOK, connMiss, execOK, execMiss := map[int]int{}, map[int]int{}, map[int]int{}, map[int]int{}
+		for round := 0; round < 2; round++ {
+			for cpu := 0; cpu < 1024; cpu++ {
+				if !orig.IsSet(cpu) {
+					continue
+				}
+				var one unix.CPUSet
+				one.Set(cpu)
+				if err := unix.SchedSetaffinity(0, &one); err != nil {
+					t.Logf("all-programs cpu sweep: cannot pin to cpu %d: %v", cpu, err)
+					continue
+				}
+				before := rowFor(tid).connects
+				c, err := net.DialTimeout("tcp4", "127.0.0.1:9", 500*time.Millisecond) // refused at once
+				if err == nil {
+					c.Close()
+				}
+				dc := rowFor(tid).connects - before
+				mu.Lock()
+				mark := len(events)
+				mu.Unlock()
+				_ = exec.Command("/bin/true").Run()
+				time.Sleep(150 * time.Millisecond)
+				mu.Lock()
+				seen := 0
+				for _, e := range events[mark:] {
+					if e.Kind == event.KindExec && e.Comm == "true" && e.PPID == self {
+						seen++
+					}
+				}
+				mu.Unlock()
+				verdict := func(n uint64, ok, miss map[int]int) string {
+					if n == 0 {
+						miss[cpu]++
+						return "MISSED"
+					}
+					ok[cpu]++
+					return "COUNTED"
+				}
+				t.Logf("all-programs cpu sweep round %d: cpu %d: connect %s (+%d); exec %s (%d events)",
+					round, cpu, verdict(dc, connOK, connMiss), dc, verdict(uint64(seen), execOK, execMiss), seen)
+			}
+		}
+		t.Logf("all-programs cpu sweep summary: connect counted on %v, missed on %v; exec counted on %v, missed on %v (CPU: rounds)",
+			connOK, connMiss, execOK, execMiss)
+	})
+
 	t.Run("connect events carry the destination for both families", func(t *testing.T) {
 		time.Sleep(300 * time.Millisecond)
 		mu.Lock()
