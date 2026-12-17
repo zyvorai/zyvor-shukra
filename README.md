@@ -189,7 +189,7 @@ make web
 
 If `SHUKRA_API_KEY` is unset, the daemon uses the dev token `shukra` and says so on stderr. Open `http://127.0.0.1:30970` and sign in with that token. On a Mac, or any host without BTF, programs stay detached; VM discovery from `/proc` still works. To attach traces you need Linux, clang, bpftool and kernel BTF: see [Attach traces](docs/tutorials/02-attach-traces.md).
 
-Shukra is a systemd unit on the hypervisor, not a Helm chart: eBPF has to run where the VMs run. Deploy with `./scripts/deploy-remote.sh 10.0.1.5 sus`; the walkthrough, the operator loop, rules and flags are in [Getting started](docs/getting-started.md).
+Shukra is a systemd unit on the hypervisor, not a Helm chart: eBPF has to run where the VMs run. Deploy with `./scripts/deploy-remote.sh 10.0.1.5 sus`; there is no default username or password, and [First sign-in](docs/tutorials/03-deploy.md#first-sign-in) says where the key is and how to make the first admin. The walkthrough, the operator loop, rules and flags are in [Getting started](docs/getting-started.md).
 
 ## Requirements
 
