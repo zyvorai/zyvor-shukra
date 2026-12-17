@@ -117,6 +117,9 @@ enum {
 	VMM_STAT_FORK_RECORDED,  /* a descendant written to vmm_desc */
 	VMM_STAT_FORK_FAILED,    /* the write to vmm_desc failed */
 	VMM_STAT_SUBMITTED,      /* a record submitted to the ring */
+	VMM_STAT_OPEN_ENTERED,   /* an open hook ran, for any process: counted before anything is checked */
+	VMM_STAT_CALL_ENTERED,   /* any other syscall hook ran, for any process */
+	VMM_STAT_NOT_WATCHED,    /* a syscall hook ran and its caller is not, and does not descend from, a VMM */
 	VMM_STAT_MAX,
 };
 
@@ -219,9 +222,12 @@ static __always_inline void vmm_flood(__u32 root, __u64 dropped) {
 
 /* A file the VMM (or something it started) opens. */
 static __always_inline int vmm_open(__u32 call, long dfd, const char *filename, long flags) {
+	vmm_stat(VMM_STAT_OPEN_ENTERED);
 	__u32 root = vmm_root();
-	if (!root)
+	if (!root) {
+		vmm_stat(VMM_STAT_NOT_WATCHED);
 		return 0;
+	}
 	__u64 dropped = 0;
 	if (!vmm_allow(root, &dropped))
 		return 0;
@@ -244,9 +250,12 @@ static __always_inline int vmm_open(__u32 call, long dfd, const char *filename, 
 
 /* A call that has no path to report: which one, and its first two arguments. */
 static __always_inline int vmm_call(__u32 call, __u64 arg0, __u64 arg1) {
+	vmm_stat(VMM_STAT_CALL_ENTERED);
 	__u32 root = vmm_root();
-	if (!root)
+	if (!root) {
+		vmm_stat(VMM_STAT_NOT_WATCHED);
 		return 0;
+	}
 	__u64 dropped = 0;
 	if (!vmm_allow(root, &dropped))
 		return 0;
