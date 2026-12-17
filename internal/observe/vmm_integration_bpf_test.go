@@ -18,6 +18,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
+	"github.com/zyvorai/shukra/internal/bpfgen"
 	"github.com/zyvorai/shukra/internal/event"
 )
 
@@ -52,6 +53,8 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 	me := uint32(os.Getpid())
 	SetWatched([]uint32{me})
 	t.Cleanup(func() { SetWatched(nil) })
+	logWatched(t, "right after SetWatched", me)
+	logVMMStats(t, "before the first subtest")
 
 	// found waits for an event that satisfies pred, since the ring is read by another goroutine.
 	found := func(pred func(event.Event) bool) (event.Event, bool) {
@@ -336,6 +339,7 @@ func diagnose(t *testing.T, mu *sync.Mutex, events *[]event.Event) {
 	}
 	t.Logf("no matching event; %d received so far, %d dropped by the reader, by kind: %v", len(*events), lost.Load(), counts)
 	logVMMStats(t, "at the failed wait")
+	logWatched(t, "at the failed wait", uint32(os.Getpid()))
 	empty := 0
 	for _, e := range *events {
 		if e.Kind == event.KindVMMOpen && e.Path == "" {
@@ -369,4 +373,41 @@ func logVMMStats(t *testing.T, when string) {
 		return
 	}
 	t.Logf("vmm kernel counters %s: %v", when, st)
+}
+
+// logWatched says which tgids the kernel's vmm_watched map holds, in every loaded collection named "vmm" (there
+// should be one), and whether the test process is among them. A failure where the kernel counted opens as
+// "not_watched" shows here whether the pid never got into the map, was taken out, or went into a different map
+// from the one the attached program reads.
+func logWatched(t *testing.T, when string, me uint32) {
+	t.Helper()
+	n := 0
+	for _, live := range bpfgen.Collections() {
+		if live.Coll == nil || live.Name != "vmm" {
+			continue
+		}
+		n++
+		m := live.Coll.Maps["vmm_watched"]
+		if m == nil {
+			t.Logf("vmm_watched %s: collection %d has no vmm_watched map", when, n)
+			continue
+		}
+		var keys []uint32
+		var k uint32
+		var v uint8
+		it := m.Iterate()
+		for it.Next(&k, &v) {
+			keys = append(keys, k)
+		}
+		var self uint8
+		err := m.Lookup(me, &self)
+		t.Logf("vmm_watched %s: collection %d (map fd %d) holds %v; test tgid %d lookup: value %d, err %v", when, n, m.FD(), keys, me, self, err)
+		if d := live.Coll.Maps["vmm_desc"]; d != nil {
+			var root uint32
+			t.Logf("vmm_desc %s: test tgid %d lookup err %v (root %d)", when, me, d.Lookup(me, &root), root)
+		}
+	}
+	if n != 1 {
+		t.Logf("vmm_watched %s: %d collections named vmm are loaded, expected 1", when, n)
+	}
 }
