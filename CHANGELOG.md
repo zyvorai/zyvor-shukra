@@ -7,6 +7,7 @@ Shukra 0.2.0 is the current release. This lists what has merged to `main`, newes
 ### Docs: doctor anchors
 
 - The link checker no longer drops `<name>` from a heading inside a code span, so the two `#program-name-and-programs-detached` links in the doctor reference resolve (they match GitHub's anchor).
+
 ### Diagnostics: kernel-side counters for the VMM tripwire program
 
 - `bpf/vmm.bpf.c` keeps eight per-CPU counters in a new `vmm_stats` map: calls found directly or through the parent walk, calls refused by the rate limit, ring-buffer reserve failures, opens reported with an empty path, and descendants recorded or not written to `vmm_desc`. They change nothing the program does. `TestKernelIntegrationVMMTripwires` logs them when it finishes and when a wait runs out, so the intermittent failure on the CI runner can be placed. They are not exposed anywhere else.
