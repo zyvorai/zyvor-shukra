@@ -107,3 +107,17 @@ if [[ -n "${GENERATED}" ]]; then
   echo "  SHUKRA_API_KEY=${KEY}"
 fi
 echo "installed shukra $("${STAGE}${BIN_DIR}/shukrad" -version 2>/dev/null | awk '{print $2}' || true)"
+cat <<'NEXT'
+
+Next steps
+  1. The console is on this host at http://127.0.0.1:30970 (port 30970, loopback only).
+     From your laptop:  ssh -L 30970:127.0.0.1:30970 USER@HOST   then open http://127.0.0.1:30970
+  2. There is no default username or password. Sign in once with the admin key
+     ("Use an API token instead"). It is in /etc/shukra/env (root only):
+       sudo grep SHUKRA_API_KEY /etc/shukra/env
+  3. Make the first admin, so people sign in with a name and a password:
+       export SHUKRA_API_KEY="$(sudo sed -n 's/^SHUKRA_API_KEY=//p' /etc/shukra/env)"
+       shukractl user add <name> --role admin
+  4. Check the install:  shukractl status   and   shukractl doctor
+  Full walkthrough: https://github.com/zyvorai/zyvor-shukra/blob/main/docs/tutorials/03-deploy.md#first-sign-in
+NEXT

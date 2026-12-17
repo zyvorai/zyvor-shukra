@@ -108,6 +108,16 @@ if ! grep -q '^SHUKRA_API_KEY=' /etc/shukra/env; then
   echo "SHUKRA_API_KEY=${key}" >> /etc/shukra/env
   echo "shukra: generated an admin key, stored in /etc/shukra/env (root only)"
 fi
+cat <<'NEXT'
+shukra: next steps
+  The console is at http://127.0.0.1:30970 on this host (loopback only). From your laptop:
+    ssh -L 30970:127.0.0.1:30970 USER@HOST   then open http://127.0.0.1:30970
+  There is no default username or password. Sign in once with the admin key ("Use an API token
+  instead"): sudo grep SHUKRA_API_KEY /etc/shukra/env
+  Then make the first admin:  shukractl user add <name> --role admin   (needs SHUKRA_API_KEY set)
+  Check the install:  shukractl status  and  shukractl doctor
+  Walkthrough: https://github.com/zyvorai/zyvor-shukra/blob/main/docs/tutorials/03-deploy.md#first-sign-in
+NEXT
 # CAP_BPF and CAP_PERFMON exist from Linux 5.8. On an older kernel, clear them.
 kver="$(uname -r | cut -d. -f1-2)"
 if [ "$(printf '%s\n5.8\n' "$kver" | sort -V | head -1)" != "5.8" ]; then

@@ -7,6 +7,7 @@ Shukra 0.2.0 is the current release. This lists what has merged to `main`, newes
 ### Docs: first sign-in
 
 - **The deploy tutorial has a First sign-in section.** It says there is no default username or password, where the admin key is (`/etc/shukra/env`, or `~/.shukra/api-key` after a source deploy), that the console is on loopback port 30970 (an SSH tunnel reaches it), and how to make the first admin. The README links to it.
+- **The installer says what to do next.** `deploy/install.sh` (and so the source deploy and the tarball) and the `.deb`'s post-install step end with the console address and port, that there is no default login, where the admin key is, the `shukractl user add` command for the first admin, and the checks to run. `scripts/test-install.sh` checks it. Getting started links to the same section.
 
 ## 0.2.0
 
