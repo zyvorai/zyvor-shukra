@@ -38,6 +38,10 @@ key="$(sed -n 's/^SHUKRA_API_KEY=//p' "${ETC}/env")"
 grep -q "${key}" <<<"${out}" || fail "the generated key was not shown to the installer"
 [[ "$(perm "${ETC}/env")" == "600" ]] || fail "env file is not 0600"
 pass "first install generates a private random key and shows it once"
+grep -q "no default username or password" <<<"${out}" || fail "the install did not say there is no default login"
+grep -q "shukractl user add" <<<"${out}" || fail "the install did not say how to make the first admin"
+grep -q "30970" <<<"${out}" || fail "the install did not say which port the console is on"
+pass "the install ends with what to do next"
 
 # 2. The unit is rendered: no placeholders left, the right paths, no key in it.
 unit="${S}/etc/systemd/system/shukra.service"
