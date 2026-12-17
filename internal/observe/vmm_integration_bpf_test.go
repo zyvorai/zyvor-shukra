@@ -42,6 +42,7 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 
 	var mu sync.Mutex
 	var events []event.Event
+	logEnvironment(t)
 	StartVMM(func(e event.Event) {
 		mu.Lock()
 		events = append(events, e)
@@ -64,6 +65,7 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 			mu.Unlock()
 			time.Sleep(20 * time.Millisecond)
 		}
+		diagnose(t, &mu, &events)
 		return event.Event{}, false
 	}
 	openOf := func(path string) func(event.Event) bool {
@@ -305,4 +307,38 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 			t.Fatal("no call was made from a thread other than the main one, so this proves nothing")
 		}
 	})
+}
+
+// logEnvironment says which kernel and which programs this ran against, so a failure on one machine can be told
+// from a pass on another.
+func logEnvironment(t *testing.T) {
+	var u unix.Utsname
+	if err := unix.Uname(&u); err == nil {
+		t.Logf("kernel %s, pid %d, euid %d", unix.ByteSliceToString(u.Release[:]), os.Getpid(), os.Geteuid())
+	}
+	for _, p := range Programs() {
+		if p.Name == "vmm" {
+			t.Logf("vmm program: %s %s", p.Status, p.Detail)
+		}
+	}
+}
+
+// diagnose is called when a wait for an event ran out. It says what did arrive, so a failure shows whether the
+// ring delivered nothing (the programs did not fire, or the process was not watched) or delivered other events
+// (the wait was for the wrong thing), and how many records the reader had to drop.
+func diagnose(t *testing.T, mu *sync.Mutex, events *[]event.Event) {
+	mu.Lock()
+	defer mu.Unlock()
+	counts := map[string]int{}
+	for _, e := range *events {
+		counts[fmt.Sprintf("%v/%s", e.Kind, e.Syscall)]++
+	}
+	t.Logf("no matching event; %d received so far, %d dropped by the reader, by kind: %v", len(*events), lost.Load(), counts)
+	from := len(*events) - 5
+	if from < 0 {
+		from = 0
+	}
+	for _, e := range (*events)[from:] {
+		t.Logf("  recent: %s pid %d tgid %d comm %q path %q", e.Syscall, e.PID, e.TGID, e.Comm, e.Path)
+	}
 }
