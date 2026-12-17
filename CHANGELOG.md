@@ -4,6 +4,10 @@ Shukra 0.2.0 is the current release. This lists what has merged to `main`, newes
 
 ## Unreleased
 
+### Diagnostics: count every entry to a VMM syscall hook
+
+- `vmm_stats` gains three counters: `open_entered` and `call_entered` (a syscall hook ran, for any process, counted before anything is checked) and `not_watched` (a hook ran and its caller is not, and does not descend from, a VMM). The last failed CI run showed `root_direct` equal to `fork_recorded` and `submitted` 0, so the open hooks never reached the watched check for the test process; the old counters cannot say whether the kernel did not run the hook or the hook ran and returned early. With these, a red run says which: `open_entered` 0 means the hook never ran, a large `open_entered` with `not_watched` close to it means it ran for everyone but the test process was not recognised. They change nothing the program reports, and cost one more per-CPU counter bump per hooked syscall. A new test (`TestVMMStatNamesMatchTheKernelEnum`) fails if the names Go reads and the C enum fall out of step, which the Linux-only build cannot check.
+
 ### Diagnostics: the VMM integration test lists every event when a wait runs out
 
 - `diagnose` in `vmm_integration_bpf_test.go` now prints each event that arrived (time, call, pid, tgid, comm, path), up to the last 120, and the test's own tgid, instead of the last five. It is only for placing the intermittent CI failure; nothing the program does changes.

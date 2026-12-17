@@ -48,6 +48,7 @@ func StartVMM(handler func(event.Event)) {
 // vmmStatNames are the slots of vmm_stats in bpf/vmm.bpf.c, in the order of its VMM_STAT_ enum.
 var vmmStatNames = []string{
 	"root_direct", "root_walk", "rate_denied", "reserve_failed", "path_empty", "fork_recorded", "fork_failed", "submitted",
+	"open_entered", "call_entered", "not_watched",
 }
 
 // VMMStats returns the diagnostic counters of the VMM tripwire program, summed over the CPUs: where a call went that
