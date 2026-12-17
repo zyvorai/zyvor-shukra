@@ -14,4 +14,4 @@ const (
 //	go build -ldflags "-X github.com/zyvorai/shukra/internal/version.Version=v1.2.3"
 //
 // A plain `go build` reports the development default below.
-var Version = "0.1.0"
+var Version = "0.2.0"
