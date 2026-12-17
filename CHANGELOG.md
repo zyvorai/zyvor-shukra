@@ -4,6 +4,10 @@ Shukra 0.2.0 is the current release. This lists what has merged to `main`, newes
 
 ## Unreleased
 
+### Docs: README and console pages brought up to 0.2.0
+
+- The README says 0.2.0 is the release, lists accounts under What's new and tags the new console and Netlink events 0.2.0. The console reference and tutorial list all 24 pages and say how to sign in with a name and password (the tutorial still said there was no username).
+
 ### Docs: first sign-in
 
 - **The deploy tutorial has a First sign-in section.** It says there is no default username or password, where the admin key is (`/etc/shukra/env`, or `~/.shukra/api-key` after a source deploy), that the console is on loopback port 30970 (an SSH tunnel reaches it), and how to make the first admin. The README links to it.
