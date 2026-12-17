@@ -106,15 +106,46 @@ struct {
 	__type(value, struct vmm_rate);
 } vmm_rate SEC(".maps");
 
+/* Diagnostic counters, one set per CPU so a bump needs no atomic. They change nothing the program does: they say where
+   a call that a test expected to see went. Read with SHUKRA_BPF_TEST=1 (internal/observe/vmm_integration_bpf_test.go). */
+enum {
+	VMM_STAT_ROOT_DIRECT,    /* the caller was in vmm_watched or vmm_desc */
+	VMM_STAT_ROOT_WALK,      /* found only through the real_parent walk */
+	VMM_STAT_RATE_DENIED,    /* a watched call not reported: over VMM_PER_SEC, or vmm_rate could not be used */
+	VMM_STAT_RESERVE_FAILED, /* bpf_ringbuf_reserve returned nothing: the ring was full */
+	VMM_STAT_PATH_EMPTY,     /* an open reported with no path: bpf_probe_read_user_str failed */
+	VMM_STAT_FORK_RECORDED,  /* a descendant written to vmm_desc */
+	VMM_STAT_FORK_FAILED,    /* the write to vmm_desc failed */
+	VMM_STAT_SUBMITTED,      /* a record submitted to the ring */
+	VMM_STAT_MAX,
+};
+
+struct {
+	__uint(type, BPF_MAP_TYPE_PERCPU_ARRAY);
+	__uint(max_entries, VMM_STAT_MAX);
+	__type(key, __u32);
+	__type(value, __u64);
+} vmm_stats SEC(".maps");
+
+static __always_inline void vmm_stat(__u32 which) {
+	__u64 *c = bpf_map_lookup_elem(&vmm_stats, &which);
+	if (c)
+		*c += 1;
+}
+
 /* The VMM the caller is or descends from: 0 when it is neither. A process forked from a VMM's tree is in vmm_desc;
    one that was already running is found through at most three parents. */
 static __always_inline __u32 vmm_root(void) {
 	__u32 tgid = bpf_get_current_pid_tgid() >> 32;
-	if (bpf_map_lookup_elem(&vmm_watched, &tgid))
+	if (bpf_map_lookup_elem(&vmm_watched, &tgid)) {
+		vmm_stat(VMM_STAT_ROOT_DIRECT);
 		return tgid;
+	}
 	__u32 *known = bpf_map_lookup_elem(&vmm_desc, &tgid);
-	if (known)
+	if (known) {
+		vmm_stat(VMM_STAT_ROOT_DIRECT);
 		return *known;
+	}
 	struct task_struct *t = (struct task_struct *)bpf_get_current_task();
 #pragma unroll
 	for (int i = 0; i < 3; i++) {
@@ -124,8 +155,10 @@ static __always_inline __u32 vmm_root(void) {
 		__u32 g = BPF_CORE_READ(t, tgid);
 		if (g <= 1)
 			return 0; /* init: nothing above it is a VMM */
-		if (bpf_map_lookup_elem(&vmm_watched, &g))
+		if (bpf_map_lookup_elem(&vmm_watched, &g)) {
+			vmm_stat(VMM_STAT_ROOT_WALK);
 			return g;
+		}
 	}
 	return 0;
 }
@@ -139,8 +172,10 @@ static __always_inline int vmm_allow(__u32 root, __u64 *dropped) {
 		struct vmm_rate fresh = {.window_ns = now};
 		bpf_map_update_elem(&vmm_rate, &root, &fresh, BPF_NOEXIST);
 		r = bpf_map_lookup_elem(&vmm_rate, &root);
-		if (!r)
+		if (!r) {
+			vmm_stat(VMM_STAT_RATE_DENIED);
 			return 0;
+		}
 	}
 	if (now - r->window_ns >= 1000000000ull) {
 		*dropped = r->dropped;
@@ -151,6 +186,7 @@ static __always_inline int vmm_allow(__u32 root, __u64 *dropped) {
 	if (__sync_fetch_and_add(&r->count, 1) < VMM_PER_SEC)
 		return 1;
 	__sync_fetch_and_add(&r->dropped, 1);
+	vmm_stat(VMM_STAT_RATE_DENIED);
 	return 0;
 }
 
@@ -158,8 +194,10 @@ static __always_inline int vmm_allow(__u32 root, __u64 *dropped) {
    cleared: the path is 256 bytes and only pathlen of them are ever read. */
 static __always_inline struct vmm_event *vmm_begin(__u32 root, __u32 call) {
 	struct vmm_event *e = bpf_ringbuf_reserve(&vmm_events, sizeof(*e), 0);
-	if (!e)
+	if (!e) {
+		vmm_stat(VMM_STAT_RESERVE_FAILED);
 		return 0;
+	}
 	__builtin_memset(e, 0, __builtin_offsetof(struct vmm_event, path));
 	__u64 pt = bpf_get_current_pid_tgid();
 	e->ts_ns = bpf_ktime_get_ns();
@@ -197,6 +235,9 @@ static __always_inline int vmm_open(__u32 call, long dfd, const char *filename, 
 	long n = bpf_probe_read_user_str(e->path, sizeof(e->path), filename);
 	if (n > 0)
 		e->pathlen = (__u16)n;
+	else
+		vmm_stat(VMM_STAT_PATH_EMPTY);
+	vmm_stat(VMM_STAT_SUBMITTED);
 	bpf_ringbuf_submit(e, 0);
 	return 0;
 }
@@ -216,6 +257,7 @@ static __always_inline int vmm_call(__u32 call, __u64 arg0, __u64 arg1) {
 		return 0;
 	e->arg0 = arg0;
 	e->arg1 = arg1;
+	vmm_stat(VMM_STAT_SUBMITTED);
 	bpf_ringbuf_submit(e, 0);
 	return 0;
 }
@@ -294,7 +336,10 @@ int vmm_fork(struct trace_event_raw_sched_process_fork *ctx) {
 	if (!root)
 		return 0;
 	__u32 child = BPF_CORE_READ(ctx, child_pid);
-	bpf_map_update_elem(&vmm_desc, &child, &root, BPF_ANY);
+	if (bpf_map_update_elem(&vmm_desc, &child, &root, BPF_ANY))
+		vmm_stat(VMM_STAT_FORK_FAILED);
+	else
+		vmm_stat(VMM_STAT_FORK_RECORDED);
 	return 0;
 }
 
