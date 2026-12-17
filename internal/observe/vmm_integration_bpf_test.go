@@ -49,6 +49,9 @@ func TestKernelIntegrationVMMTripwires(t *testing.T) {
 		mu.Lock()
 		events = append(events, e)
 		mu.Unlock()
+		if e.Path != "" {
+			arrivals.LoadOrStore(e.Path, time.Now()) // when the test's reader goroutine got it, for settle()
+		}
 	})
 	t.Cleanup(func() { logVMMStats(t, "at the end") })
 	me := uint32(os.Getpid())
@@ -438,12 +441,16 @@ func probeWatchedOpens(t *testing.T, me uint32) {
 			t.Logf("watched-open probe: the vmm counters are not available")
 			return
 		}
-		_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-probe-%d-%d", me, i))
+		path := fmt.Sprintf("/nonexistent-shukra-probe-%d-%d", me, i)
+		callAt := time.Now()
+		_, _ = os.Open(path)
+		returnedAt := time.Now()
 		after, _ := VMMStats()
 		t.Logf("watched-open probe %d, %v after the start, tid %d (existed before the probe: %v): root_direct %+d, submitted %+d (all processes: open_entered %+d, not_watched %+d)",
 			i, time.Since(start).Round(time.Microsecond), unix.Gettid(), existing[unix.Gettid()],
 			int64(after["root_direct"])-int64(before["root_direct"]), int64(after["submitted"])-int64(before["submitted"]),
 			int64(after["open_entered"])-int64(before["open_entered"]), int64(after["not_watched"])-int64(before["not_watched"]))
+		settle(t, fmt.Sprintf("probe %d", i), path, callAt, returnedAt, before, after)
 	}
 	probeThreads(t, me)
 	time.Sleep(1100 * time.Millisecond) // leave the rate limit a fresh second for the first subtest
@@ -507,8 +514,12 @@ func probeThreads(t *testing.T, me uint32) {
 		if !ok {
 			return threadProbeResult{tid: tid}
 		}
-		_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-thread-%d-%s-%d", me, label, i))
+		path := fmt.Sprintf("/nonexistent-shukra-thread-%d-%s-%d", me, label, i)
+		callAt := time.Now()
+		_, _ = os.Open(path)
+		returnedAt := time.Now()
 		post, _ := VMMStats()
+		defer settle(t, fmt.Sprintf("thread %s %d", label, i), path, callAt, returnedAt, pre, post)
 		d := func(k string) int64 { return int64(post[k]) - int64(pre[k]) }
 		return threadProbeResult{tid: tid, rootDirect: d("root_direct"), submitted: d("submitted"), openEntered: d("open_entered"),
 			notWatched: d("not_watched"), existedBefore: before[tid]}
@@ -557,4 +568,38 @@ func probeThreads(t *testing.T, me uint32) {
 	for _, ch := range workers {
 		close(ch)
 	}
+}
+
+// arrivals maps the path of each open event to the time the test's reader callback received it.
+var arrivals sync.Map
+
+// settle runs when a probe's function returns. It waits up to a second for the event of an open made at callAt, and
+// reads the counters again once it has come (or the second is up). The probes above read the counters straight after
+// the open and report a miss when root_direct did not move; this says whether the miss was real, with three possible
+// readings:
+//   - the event arrives and the counters had not moved when read: the hook ran, and the counters (or the read of
+//     them) were behind the open;
+//   - the event never arrives and the counters never move: the hook did not run for this call;
+//   - the event arrives and the counters move only afterwards, or not at all: the counters do not follow events.
+//
+// Nothing is asserted.
+func settle(t *testing.T, label, path string, callAt, returnedAt time.Time, before, immediate map[string]uint64) {
+	t.Helper()
+	var arrived time.Time
+	for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); time.Sleep(2 * time.Millisecond) {
+		if v, ok := arrivals.Load(path); ok {
+			arrived = v.(time.Time)
+			break
+		}
+	}
+	settled, _ := VMMStats()
+	d := func(a, b map[string]uint64, k string) int64 { return int64(b[k]) - int64(a[k]) }
+	ev := "no event within 1 s"
+	if !arrived.IsZero() {
+		ev = fmt.Sprintf("event reached the test %v after the call started (%v after it returned)",
+			arrived.Sub(callAt).Round(time.Microsecond), arrived.Sub(returnedAt).Round(time.Microsecond))
+	}
+	t.Logf("timing %s: %s; root_direct right after the open %+d, after settling %+d; submitted right after %+d, after settling %+d",
+		label, ev, d(before, immediate, "root_direct"), d(before, settled, "root_direct"),
+		d(before, immediate, "submitted"), d(before, settled, "submitted"))
 }
