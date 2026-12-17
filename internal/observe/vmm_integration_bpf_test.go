@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"runtime"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -18,6 +19,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/cilium/ebpf"
 	"golang.org/x/sys/unix"
 
 	"github.com/zyvorai/shukra/internal/bpfgen"
@@ -454,7 +456,9 @@ func probeWatchedOpens(t *testing.T, me uint32) {
 		settle(t, fmt.Sprintf("probe %d", i), path, callAt, returnedAt, before, after)
 	}
 	probeThreads(t, me)
-	probeCPUs(t, me)
+	probeCPUs(t, me, "as attached")
+	attachOpenPerCPU(t)
+	probeCPUs(t, me, "with a hook on every CPU")
 	time.Sleep(1100 * time.Millisecond) // leave the rate limit a fresh second for the first subtest
 }
 
@@ -620,17 +624,17 @@ func currentCPU() int {
 // counters say whether the program counted it as made by the watched process. The earlier probes made opens on
 // whatever CPU the scheduler chose and found that some were counted and some were not, at random; if the misses
 // follow the CPU, this shows which. The thread's own affinity is put back afterwards. Nothing is asserted.
-func probeCPUs(t *testing.T, me uint32) {
+func probeCPUs(t *testing.T, me uint32, label string) {
 	t.Helper()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	var orig unix.CPUSet
 	if err := unix.SchedGetaffinity(0, &orig); err != nil {
-		t.Logf("cpu probe: cannot read the affinity: %v", err)
+		t.Logf("cpu probe %s: cannot read the affinity: %v", label, err)
 		return
 	}
 	defer unix.SchedSetaffinity(0, &orig)
-	t.Logf("cpu probe: %d CPUs allowed for this thread", orig.Count())
+	t.Logf("cpu probe %s: %d CPUs allowed for this thread", label, orig.Count())
 	counted, missed := map[int]int{}, map[int]int{}
 	for round := 0; round < 2; round++ {
 		for cpu := 0; cpu < 1024; cpu++ {
@@ -640,16 +644,16 @@ func probeCPUs(t *testing.T, me uint32) {
 			var one unix.CPUSet
 			one.Set(cpu)
 			if err := unix.SchedSetaffinity(0, &one); err != nil {
-				t.Logf("cpu probe: cannot pin to cpu %d: %v", cpu, err)
+				t.Logf("cpu probe %s: cannot pin to cpu %d: %v", label, cpu, err)
 				continue
 			}
 			pre, ok := VMMStats()
 			if !ok {
-				t.Logf("cpu probe: the vmm counters are not available")
+				t.Logf("cpu probe %s: the vmm counters are not available", label)
 				return
 			}
 			on := currentCPU()
-			_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-cpu-%d-%d-%d", me, round, cpu))
+			_, _ = os.Open(fmt.Sprintf("/nonexistent-shukra-cpu-%s-%d-%d-%d", label, me, round, cpu))
 			post, _ := VMMStats()
 			d := int64(post["root_direct"]) - int64(pre["root_direct"])
 			verdict := "COUNTED"
@@ -659,9 +663,77 @@ func probeCPUs(t *testing.T, me uint32) {
 			} else {
 				counted[cpu]++
 			}
-			t.Logf("cpu probe round %d: pinned to cpu %d (running on %d, after: %d): %s; root_direct %+d, submitted %+d",
-				round, cpu, on, currentCPU(), verdict, d, int64(post["submitted"])-int64(pre["submitted"]))
+			t.Logf("cpu probe %s round %d: pinned to cpu %d (running on %d, after: %d): %s; root_direct %+d, submitted %+d",
+				label, round, cpu, on, currentCPU(), verdict, d, int64(post["submitted"])-int64(pre["submitted"]))
 		}
 	}
-	t.Logf("cpu probe summary: counted on %v, missed on %v (CPU: number of rounds)", counted, missed)
+	t.Logf("cpu probe %s summary: counted on %v, missed on %v (CPU: number of rounds)", label, counted, missed)
+}
+
+// attachOpenPerCPU attaches a second copy of the vmm openat program to its tracepoint with one perf event per CPU
+// (CPUs 1 and up; the normal attach, link.Tracepoint, opens its single event with cpu 0, which is the one CPU where
+// opens have been seen). If the hook is only run on the CPUs that have a perf event, the cpu probe after this should
+// count on every CPU where the one before counted on CPU 0 alone; if not, the misses are something else. The events
+// stay open until the test ends, and are closed then. Nothing is asserted.
+func attachOpenPerCPU(t *testing.T) {
+	t.Helper()
+	var prog *ebpf.Program
+	for _, live := range bpfgen.Collections() {
+		if live.Coll != nil && live.Name == "vmm" {
+			prog = live.Coll.Programs["vmm_openat"]
+		}
+	}
+	if prog == nil {
+		t.Logf("per-cpu attach: the vmm_openat program was not found")
+		return
+	}
+	var id []byte
+	var err error
+	for _, root := range []string{"/sys/kernel/tracing", "/sys/kernel/debug/tracing"} {
+		if id, err = os.ReadFile(root + "/events/syscalls/sys_enter_openat/id"); err == nil {
+			break
+		}
+	}
+	if err != nil {
+		t.Logf("per-cpu attach: cannot read the tracepoint id: %v", err)
+		return
+	}
+	tid, err := strconv.ParseUint(strings.TrimSpace(string(id)), 10, 64)
+	if err != nil {
+		t.Logf("per-cpu attach: bad tracepoint id %q: %v", id, err)
+		return
+	}
+	var allowed unix.CPUSet
+	if err := unix.SchedGetaffinity(0, &allowed); err != nil {
+		t.Logf("per-cpu attach: cannot read the affinity: %v", err)
+		return
+	}
+	var fds []int
+	t.Cleanup(func() {
+		for _, fd := range fds {
+			unix.Close(fd)
+		}
+	})
+	for cpu := 1; cpu < 1024; cpu++ {
+		if !allowed.IsSet(cpu) {
+			continue
+		}
+		attr := unix.PerfEventAttr{Type: 2 /* PERF_TYPE_TRACEPOINT */, Config: tid, Sample: 1, Sample_type: 1 << 10 /* PERF_SAMPLE_RAW */, Wakeup: 1}
+		attr.Size = uint32(unsafe.Sizeof(attr))
+		fd, err := unix.PerfEventOpen(&attr, -1, cpu, -1, unix.PERF_FLAG_FD_CLOEXEC)
+		if err != nil {
+			t.Logf("per-cpu attach: cpu %d: perf_event_open: %v", cpu, err)
+			continue
+		}
+		fds = append(fds, fd)
+		if err := unix.IoctlSetInt(fd, unix.PERF_EVENT_IOC_SET_BPF, prog.FD()); err != nil {
+			t.Logf("per-cpu attach: cpu %d: set bpf: %v", cpu, err)
+			continue
+		}
+		if err := unix.IoctlSetInt(fd, unix.PERF_EVENT_IOC_ENABLE, 0); err != nil {
+			t.Logf("per-cpu attach: cpu %d: enable: %v", cpu, err)
+			continue
+		}
+		t.Logf("per-cpu attach: cpu %d: vmm_openat attached", cpu)
+	}
 }
