@@ -4,6 +4,10 @@ Shukra 0.2.0 is the current release. This lists what has merged to `main`, newes
 
 ## Unreleased
 
+### Docs: doctor anchors
+
+- The link checker no longer drops `<name>` from a heading inside a code span, so the two `#program-name-and-programs-detached` links in the doctor reference resolve (they match GitHub's anchor).
+
 ### Docs: README and console pages brought up to 0.2.0
 
 - The README says 0.2.0 is the release, lists accounts under What's new and tags the new console and Netlink events 0.2.0. The console reference and tutorial list all 24 pages and say how to sign in with a name and password (the tutorial still said there was no username).

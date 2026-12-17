@@ -35,7 +35,10 @@ def strip_fences(text):
 
 
 def slugify(heading):
-    s = re.sub(r"<[^>]+>", "", heading)
+    # Text inside a code span is literal (GitHub keeps `<name>` as "name"), so
+    # only strip HTML tags outside code spans.
+    s = re.sub(r"`([^`]*)`", lambda m: m.group(1).replace("<", "").replace(">", ""), heading)
+    s = re.sub(r"<[^>]+>", "", s)
     s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = s.replace("`", "").replace("*", "")
     s = s.strip().lower()
