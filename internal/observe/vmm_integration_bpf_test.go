@@ -343,12 +343,19 @@ func diagnose(t *testing.T, mu *sync.Mutex, events *[]event.Event) {
 		}
 	}
 	t.Logf("open events that arrived with an empty path: %d", empty)
-	from := len(*events) - 5
+	// Every event that arrived, oldest first, so a failure shows which path or call did come and which did not
+	// (the watched process is the test's own tgid, printed below). Capped so a flood subtest cannot bury the log.
+	const maxListed = 120
+	from := len(*events) - maxListed
 	if from < 0 {
 		from = 0
 	}
+	if from > 0 {
+		t.Logf("  (%d earlier events not listed)", from)
+	}
+	t.Logf("  test process is tgid %d; listing %d events:", os.Getpid(), len(*events)-from)
 	for _, e := range (*events)[from:] {
-		t.Logf("  recent: %s pid %d tgid %d comm %q path %q", e.Syscall, e.PID, e.TGID, e.Comm, e.Path)
+		t.Logf("  %s %s pid %d tgid %d comm %q path %q", e.TS.UTC().Format("15:04:05.000000"), e.Syscall, e.PID, e.TGID, e.Comm, e.Path)
 	}
 }
 

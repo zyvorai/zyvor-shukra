@@ -4,6 +4,10 @@ Shukra 0.2.0 is the current release. This lists what has merged to `main`, newes
 
 ## Unreleased
 
+### Diagnostics: the VMM integration test lists every event when a wait runs out
+
+- `diagnose` in `vmm_integration_bpf_test.go` now prints each event that arrived (time, call, pid, tgid, comm, path), up to the last 120, and the test's own tgid, instead of the last five. It is only for placing the intermittent CI failure; nothing the program does changes.
+
 ### Docs: doctor anchors
 
 - The link checker no longer drops `<name>` from a heading inside a code span, so the two `#program-name-and-programs-detached` links in the doctor reference resolve (they match GitHub's anchor).
