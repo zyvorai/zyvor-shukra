@@ -40,6 +40,39 @@ Shukra ready
 
 That URL is on the hypervisor, not your laptop. The API is not reachable from the network until you put TLS in front of it or explicitly open plain HTTP (below).
 
+## First sign-in
+
+There is **no default username and no default password.** A new deploy has one credential, the admin API key, and no accounts. The console is on port **30970**, on the hypervisor's loopback address only.
+
+1. **Get the key.** A source deploy (`deploy-remote.sh`) also saves it for the SSH user in `~/.shukra/api-key`. On any install it is in the root-only file `/etc/shukra/env`:
+
+   ```bash
+   sudo grep SHUKRA_API_KEY /etc/shukra/env
+   ```
+
+   A fresh install generates a random key and `install.sh` prints it once, at the end; if you missed it, it is in the file above. Upgrades keep the key already there.
+
+2. **Reach the console.** The port is not open to the network. From your laptop, forward it over SSH and open `http://127.0.0.1:30970`:
+
+   ```bash
+   ssh -L 30970:127.0.0.1:30970 USER@HOST
+   ```
+
+   Or put TLS in front of it ([Encrypt the API](#encrypt-the-api)) and open that address.
+
+3. **Sign in with the key once.** On the sign-in screen choose **Use an API token instead** and paste the admin key.
+
+4. **Make the first admin**, so people sign in with a name and a password and the key stays for tools. On the hypervisor:
+
+   ```bash
+   export SHUKRA_API_KEY="$(sudo sed -n 's/^SHUKRA_API_KEY=//p' /etc/shukra/env)"
+   shukractl user add alice --role admin
+   ```
+
+   It asks for the password twice and does not echo it. After a source deploy, `shukractl` already reads `~/.shukra/api-key`, so the first line is not needed. The unit already runs with `-data-dir /var/lib/shukra`, which is where `users.json` is kept.
+
+From then on, sign in with that name and password. The admin adds the rest of the team from the **Users** page (press `g` then `y`). If every admin password is lost, the key can create a new admin the same way. More in [users](../users.md).
+
 ## What the service is allowed to do
 
 The unit runs as root but with only six capabilities, each there for a reason that was checked by removing it:
