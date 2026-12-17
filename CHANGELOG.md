@@ -1,8 +1,14 @@
 # Changelog
 
-Shukra 0.1.0 is tagged. This lists what has merged to `main`, newest first. Pushing a `v*` tag publishes a release (see [development](docs/development.md#releasing)).
+Shukra 0.2.0 is the current release. This lists what has merged to `main`, newest first. Pushing a `v*` tag publishes a release (see [development](docs/development.md#releasing)).
 
 ## Unreleased
+
+Nothing yet.
+
+## 0.2.0
+
+Notes: [v0.2.0](docs/releases/v0.2.0.md).
 
 ### Tests: the VMM tripwire test says what it saw when it fails
 
