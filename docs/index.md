@@ -13,6 +13,7 @@ Back to the [README](../README.md).
 | [Alert sinks](tutorials/07-alert-sinks.md) | Signed webhook, syslog, JSONL file |
 | [Find out why traffic is lost](tutorials/08-lost-traffic.md) | Connection outcomes, kernel drops and Explain together |
 | [Investigate after the fact](tutorials/09-after-the-fact.md) | A verdict for a past time, who took the CPU, and an incident bundle for a ticket |
+| [Run modes](run-modes.md) | systemd, Docker, Podman and Kubernetes: what each needs, and the files |
 | [All tutorials](tutorials/README.md) | The list, in order |
 
 | Reference | |

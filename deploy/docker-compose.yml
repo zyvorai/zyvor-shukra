@@ -1,0 +1,34 @@
+# Shukra in Docker. Run from the repo root after scripts/package.sh (it needs
+# bin/shukrad built with -tags shukrabpf, and web/dist):
+#   docker build -t shukra:local .
+#   cp deploy/env.example deploy/shukra.env && chmod 600 deploy/shukra.env   # then edit the key
+#   docker compose -f deploy/docker-compose.yml up -d
+# Needs a Linux host that runs QEMU/KVM, kernel 5.8+ and BTF. See docs/run-modes.md.
+services:
+  shukra:
+    image: shukra:local
+    # The image's default user is nobody, which gets no capabilities even when
+    # they are granted. eBPF needs root inside the container.
+    user: "0:0"
+    # The host's process table and network namespace: Shukra finds QEMU and its
+    # taps there. Do not drop these two lines.
+    pid: host
+    network_mode: host
+    cap_drop: [ALL]
+    cap_add: [BPF, PERFMON, SYS_RESOURCE, NET_ADMIN, SYS_PTRACE, DAC_READ_SEARCH]
+    security_opt:
+      - no-new-privileges:true
+      # Docker's default seccomp profile can refuse bpf() and perf_event_open().
+      - seccomp=unconfined
+    read_only: true
+    env_file: shukra.env
+    # Loopback on the host, same as the systemd unit. For a remote bind add
+    # -tls-cert/-tls-key (mount them under /certs) and change -listen.
+    command: ["-listen", "127.0.0.1:30970", "-web", "/usr/share/shukra/web", "-data-dir", "/var/lib/shukra"]
+    volumes:
+      - shukra-data:/var/lib/shukra
+      # Pinned tap programs, so isolation survives a restart.
+      - /sys/fs/bpf:/sys/fs/bpf:rw,rshared
+    restart: unless-stopped
+volumes:
+  shukra-data:
