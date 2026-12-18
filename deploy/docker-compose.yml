@@ -20,6 +20,8 @@ services:
       - no-new-privileges:true
       # Docker's default seccomp profile can refuse bpf() and perf_event_open().
       - seccomp=unconfined
+      # The default AppArmor profile (Ubuntu, Debian) blocks reading other processes' fd and fdinfo.
+      - apparmor=unconfined
     read_only: true
     env_file: shukra.env
     # Loopback on the host, same as the systemd unit. For a remote bind add

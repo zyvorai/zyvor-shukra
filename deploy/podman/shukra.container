@@ -15,6 +15,8 @@ ContainerName=shukra
 User=0
 # The host's process table and network namespace: Shukra finds QEMU and its taps there.
 PodmanArgs=--pid=host
+# The default AppArmor profile blocks reading other processes' fd and fdinfo, which the tap lookup needs.
+PodmanArgs=--security-opt apparmor=unconfined
 Network=host
 DropCapability=ALL
 AddCapability=BPF PERFMON SYS_RESOURCE NET_ADMIN SYS_PTRACE DAC_READ_SEARCH

@@ -26,7 +26,9 @@ Back to the [docs index](index.md). The supported install is [systemd](tutorials
 | A writable `/var/lib/shukra` | detections, isolations, recorder snapshot (`-data-dir`) |
 | UID 0 | Capabilities are only effective for root here. The image's default user is `nobody` |
 
-The Docker, Podman and Kubernetes files also set the seccomp profile to unconfined, because a runtime's default profile can refuse `bpf()` and `perf_event_open()`. That is a precaution, not something checked; try the default profile and read the doctor if you want it tighter.
+The Docker, Podman and Kubernetes files also set the **AppArmor** profile to unconfined. Measured on Ubuntu with the same options (root, the six capabilities above, host PID): under the default profile a container read the `cmdline` of 163 processes but the `fd` link target and `fdinfo` of **none**; unconfined read 164, as host root does. Without that, the tap lookup returns nothing for libvirt VMs and they show no tap, quietly. Unconfined removes a container control from a service that already runs as root with eBPF and ptrace capabilities; if you cannot accept that, drop the setting and expect no tap names for libvirt VMs. Kubernetes needs 1.30+ for the `appArmorProfile` field. The measurement used a stand-in container, not `shukrad`, so the effect on VM discovery is read from the code (`tunTaps` in `internal/identity/qemu.go`), not observed.
+
+They also set the seccomp profile to unconfined, because a runtime's default profile can refuse `bpf()` and `perf_event_open()`. That is a precaution, not something checked; try the default profile and read the doctor if you want it tighter.
 
 Shukra never writes Cilium or other eBPF programs' maps and runs no code in a guest; none of that changes in a container.
 
