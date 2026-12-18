@@ -56,6 +56,9 @@ spec:
             # The default runtime seccomp profile can refuse bpf() and perf_event_open().
             seccompProfile:
               type: Unconfined
+            # The default AppArmor profile blocks reading other processes' fd and fdinfo (field needs Kubernetes 1.30+).
+            appArmorProfile:
+              type: Unconfined
             capabilities:
               drop: [ALL]
               add: [BPF, PERFMON, SYS_RESOURCE, NET_ADMIN, SYS_PTRACE, DAC_READ_SEARCH]
