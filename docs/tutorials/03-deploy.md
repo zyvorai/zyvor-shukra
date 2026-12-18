@@ -246,7 +246,7 @@ docker run --rm -p 30970:30970 \
   -web /usr/share/shukra/web
 ```
 
-Or listen in the clear and put Caddy, NGINX or HAProxy in front, as in [Encrypt the API](#encrypt-the-api). Plain HTTP on a non-loopback address also needs `-allow-insecure-http`. The image does not load eBPF unless it was built with the BPF tag and started with the capabilities in `deploy/shukra.service`. systemd on the hypervisor remains the supported install.
+Or listen in the clear and put Caddy, NGINX or HAProxy in front, as in [Encrypt the API](#encrypt-the-api). Plain HTTP on a non-loopback address also needs `-allow-insecure-http`. The image does not load eBPF unless it was built with the BPF tag and started with the capabilities in `deploy/shukra.service`. systemd on the hypervisor remains the supported install. Compose, Podman Quadlet and Kubernetes DaemonSet files, with the namespaces and capabilities they need, are in [run modes](../run-modes.md).
 
 ## After a reboot
 

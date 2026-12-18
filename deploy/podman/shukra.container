@@ -1,0 +1,35 @@
+# Shukra as a Podman Quadlet. Rootful only: eBPF cannot load from a rootless user.
+#   sudo install -m 644 deploy/podman/shukra.container /etc/containers/systemd/shukra.container
+#   sudo install -d -m 700 /etc/shukra
+#   sudo install -m 600 deploy/env.example /etc/shukra/env      # then edit the key
+#   sudo systemctl daemon-reload && sudo systemctl start shukra
+# Quadlet needs Podman 4.4+. The image is built as for Docker (see the Dockerfile).
+[Unit]
+Description=Shukra eBPF runtime intelligence for KVM
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shukra:local
+ContainerName=shukra
+User=0
+# The host's process table and network namespace: Shukra finds QEMU and its taps there.
+PodmanArgs=--pid=host
+Network=host
+DropCapability=ALL
+AddCapability=BPF PERFMON SYS_RESOURCE NET_ADMIN SYS_PTRACE DAC_READ_SEARCH
+NoNewPrivileges=true
+# The default seccomp profile can refuse bpf() and perf_event_open().
+SeccompProfile=unconfined
+ReadOnly=true
+EnvironmentFile=/etc/shukra/env
+Volume=/var/lib/shukra:/var/lib/shukra:Z
+Volume=/sys/fs/bpf:/sys/fs/bpf:rw,rshared
+Exec=-listen 127.0.0.1:30970 -web /usr/share/shukra/web -data-dir /var/lib/shukra
+
+[Service]
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
