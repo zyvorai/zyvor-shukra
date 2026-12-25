@@ -27,3 +27,25 @@ Back to the [README](../README.md).
 **Isolation.** `shukractl isolate <vm>` drops the VM's tap traffic except ARP, IPv6 neighbour discovery and your management allow list. It fails closed and survives the daemon. `applied` is true only after the kernel took the change. See [Guest traffic and isolation](tap.md#isolate).
 
 **Doctor.** `shukractl doctor` audits the daemon: who can call the API, what is attached, which VMs it cannot fully see, what is happening to their traffic, and how isolation, persistence, alerts and rules are set up, worst first and each with a fix. See [Doctor](doctor.md).
+
+## Why Shukra
+
+| When this happens… | Shukra gives you… |
+|---|---|
+| A VM is slow and the guest's own tools see nothing wrong | `shukractl explain <vm>`: ranked host-side causes over the last minute, with evidence and a list of what Shukra cannot see |
+| It *was* slow at 03:12, and nobody was looking | `explain --at` for a past time, and `shukractl incident` writes a bundle for the ticket |
+| One VM is eating its neighbours' CPU | vCPU preemption and contention: who took whose CPU, plus right-sizing advice that never resizes anything |
+| A connection fails and you can't log into the guest | The VM's own tap: connects, DNS names, TLS server names, what became of each handshake, and kernel drop reasons |
+| A compromised VMM is your worst case | VMM tripwires on every QEMU process with nothing to configure, and `shukractl isolate` on approval |
+| Installing agents in customer VMs is not an option | No agent in the guest: everything is traced on the hypervisor and joined to the QEMU process |
+
+## Part of the Zyvor stack
+
+| Product | Role next to Shukra |
+|---|---|
+| **Shukra** | eBPF runtime intelligence and security for KVM hypervisors, no agent in the guest |
+| **[FluxVM](https://github.com/zyvorai/zyvor-fluxvm)** | Shukra names FluxVM guests (QEMU, Cloud Hypervisor, Firecracker) from FluxVM's `vms.json` and traces their traffic on the host veth ([FluxVM](tap.md#fluxvm)) |
+| **[GuestKit](https://github.com/zyvorai/zyvor-guestkit)** | Pairs with Shukra when you do want to look inside a guest: in-guest agent and offline inspection |
+| **[Netra](https://github.com/zyvorai/zyvor-netra)** | Pairs with Shukra for CNI-independent eBPF network observability on Kubernetes nodes |
+
+→ [zyvor.dev](https://zyvor.dev)
