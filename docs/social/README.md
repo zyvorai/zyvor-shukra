@@ -2,9 +2,11 @@
 
 | File | What it is |
 |---|---|
-| `shukra-social-card.html` | Source of the **light** 1600x900 card (README hero, Open Graph, X) |
-| `shukra-social-card-dark.html` | Source of the **dark** 1600x900 card (README `<picture>` for dark themes only) |
-| `../shukra-social.png` | Rendered light card, the README hero |
+| `shukra-banner.html` / `-light.png` / `-dark.png` | README banner, built by `build-banner.sh` |
+| `shukra-social-preview.html` / `.png` | 1280x640 GitHub social preview, built by `build-social-preview.sh` |
+| `shukra-social-card.html` | Source of the **light** 1600x900 card (Open Graph, X) |
+| `shukra-social-card-dark.html` | Source of the **dark** 1600x900 card (dark themes) |
+| `../shukra-social.png` | Rendered light card |
 | `../shukra-social-dark.png` | Rendered dark card |
 | `../../web/public/og.png` | Open Graph and X image; byte-identical copy of the **light** card (the dark card is never copied to the site) |
 
@@ -33,4 +35,4 @@ Every claim is one the README already sources: **8 eBPF programs** (the eight `b
 ## GitHub Social preview
 
 The repository's Social preview (Settings > Social preview) cannot be set through the API. After a rebuild, upload
-`docs/shukra-social.png` there by hand.
+`docs/social/shukra-social-preview.png` there by hand.
