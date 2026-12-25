@@ -10,6 +10,8 @@
 
 </div>
 
+**Find out what every VM is doing without installing anything inside it.**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/img/overview-dark.jpg">
   <img src="site/img/overview-light.jpg" alt="The Shukra console overview: an orbit graphic, program health and three virtual machines.">
@@ -50,15 +52,63 @@ If `SHUKRA_API_KEY` is unset, the daemon uses the well-known dev token `shukra` 
 
 ## What you get
 
-| The question | Ask |
-|---|---|
-| **Why is this VM slow?** | `shukractl explain <vm>`: ranked host-side causes over the last minute, with evidence and a list of what Shukra cannot see. [Features](docs/features.md) |
-| **Why was it slow hours ago?** | `shukractl explain <vm> --at -3h`, and `shukractl incident` writes a bundle for the ticket. [After the fact](docs/tutorials/09-after-the-fact.md) |
-| **Which VM is the noisy neighbour?** | Who took whose CPU across VMs, plus right-sizing advice that never resizes anything. [Contention](docs/signals.md#vcpu-preemption) |
-| **Did the connection get an answer?** | The VM's own tap: connects, DNS names, TLS server names, handshake outcomes and kernel drop reasons. [Lost traffic](docs/tutorials/08-lost-traffic.md) |
-| **Is the VMM doing something it should not?** | Tripwires on every QEMU process for files it should never open and calls it should never make. [VMM tripwires](docs/vmm-tripwires.md) |
-| **Can I cut a VM off?** | `shukractl isolate <vm>` on approval, and egress policy that audits before it enforces. [Guest traffic and isolation](docs/tap.md#isolate) |
-| **Is Shukra itself set up safely?** | `shukractl doctor`: exposure, what is attached and what it cannot see, each with a fix. [Doctor](docs/doctor.md) |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Why is this VM slow?**
+
+`shukractl explain <vm>`: ranked host-side causes over the last minute, with evidence and a list of what Shukra cannot see. [Features](docs/features.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Why was it slow hours ago?**
+
+`shukractl explain <vm> --at -3h`, and `shukractl incident` writes a bundle for the ticket. [After the fact](docs/tutorials/09-after-the-fact.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Which VM is the noisy neighbour?**
+
+Who took whose CPU across VMs, plus right-sizing advice that never resizes anything. [Contention](docs/signals.md#vcpu-preemption)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Did the connection get an answer?**
+
+The VM's own tap: connects, DNS names, TLS server names, handshake outcomes and kernel drop reasons. [Lost traffic](docs/tutorials/08-lost-traffic.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Is the VMM doing something it should not?**
+
+Tripwires on every QEMU process for files it should never open and calls it should never make. [VMM tripwires](docs/vmm-tripwires.md)
+
+</td>
+<td width="33%" valign="top">
+
+**Can I cut a VM off?**
+
+`shukractl isolate <vm>` on approval, and egress policy that audits before it enforces. [Guest traffic and isolation](docs/tap.md#isolate)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Is Shukra itself set up safely?**
+
+`shukractl doctor`: exposure, what is attached and what it cannot see, each with a fix. [Doctor](docs/doctor.md)
+
+</td>
+</tr>
+</table>
 
 All the questions, with what to run: [What it answers](docs/what-it-answers.md).
 
