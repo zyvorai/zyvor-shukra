@@ -43,7 +43,7 @@ If `SHUKRA_API_KEY` is unset, the daemon uses the well-known dev token `shukra` 
 <a id="deploy-a-hypervisor"></a>
 <a id="operator-loop"></a>
 
-**On a hypervisor,** Shukra is a systemd unit, because eBPF has to run where the VMs run. There is no default username or password: [First sign-in](docs/tutorials/03-deploy.md#first-sign-in) says where the key is and how to make the first admin. See [Deploy a hypervisor](docs/tutorials/03-deploy.md) and [Getting started](docs/getting-started.md).
+**On a hypervisor,** install from the `.deb` or tarball on the [releases page](https://github.com/zyvorai/zyvor-shukra/releases) (amd64 and arm64). Shukra is a systemd unit, because eBPF has to run where the VMs run. There is no default username or password: [First sign-in](docs/tutorials/03-deploy.md#first-sign-in) says where the key is and how to make the first admin. See [Deploy a hypervisor](docs/tutorials/03-deploy.md) and [Getting started](docs/getting-started.md).
 
 <a id="what-it-answers"></a>
 <a id="features"></a>
