@@ -1,4 +1,4 @@
-// Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+// Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 // Runs in <head>, before first paint: stored choice, else dark (like the console). Also marks scripting as on, for the reveal animation.
 (function () {
